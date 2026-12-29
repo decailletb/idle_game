@@ -16,11 +16,11 @@ export interface Layer {
   crop: Crop;
 }
 
-const canvas = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
+const canvas = (w: number, h: number, read = false): [HTMLCanvasElement, CanvasRenderingContext2D] => {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  return [c, c.getContext('2d')!];
+  return [c, c.getContext('2d', { willReadFrequently: read })!];
 };
 
 /**
@@ -52,7 +52,7 @@ async function compose(base: string, w: number, h: number, layers: Layer[], wate
   const hw = w >> 1;
   const hh = h >> 1;
   const [color, cg] = canvas(w, h);
-  const [depth, dg] = canvas(hw, hh);
+  const [depth, dg] = canvas(hw, hh, !water);
   cg.drawImage(img, 0, 0, w, h);
   dg.drawImage(zimg, 0, 0, hw, hh, 0, 0, hw, hh);
   let wat: HTMLCanvasElement | null = null;
@@ -71,8 +71,8 @@ async function compose(base: string, w: number, h: number, layers: Layer[], wate
       continue;
     }
     const [zw, zh] = [cw >> 1, ch >> 1];
-    const [c, tc] = canvas(cw, ch);
-    const [z, tz] = canvas(zw, zh);
+    const [c, tc] = canvas(cw, ch, true);
+    const [z, tz] = canvas(zw, zh, true);
     tc.drawImage(rest[i], sx, sy, cw, ch, 0, 0, cw, ch);
     tz.drawImage(rest[i + 1], sx >> 1, sy >> 1, zw, zh, 0, 0, zw, zh);
     behind(tc, tz, dg.getImageData(x >> 1, y >> 1, zw, zh));

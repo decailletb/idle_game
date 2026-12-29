@@ -2,7 +2,7 @@
 
 An idle/incremental game where you build the greatest tech company: hire workers, buy them desks, ship software projects, and earn money — even while you're away.
 
-**Stack:** TypeScript + Vite, installable **PWA** (works on phones and desktop browsers). No frameworks, no runtime dependencies.
+**Stack:** TypeScript + Vite, installable **PWA** (works on phones and desktop browsers). No frameworks; three.js renders the 3D scenes.
 
 ```
 Buy workstation
@@ -41,7 +41,7 @@ npm run preview    # serve the production build
 - **Economy** — salaries drain money every second; income must outpace payroll.
 - **Offline progress** — up to 24h of progress simulated with the exact same engine rules when you come back.
 - **Saves** — auto-save every 10s to localStorage, plus export/import via save codes.
-- **Nice graphics** — dark startup-dashboard theme, glassmorphism cards, animated gradient progress bars, confetti + floating "+$" payout effects, synth sound feedback.
+- **3D graphics** — path-traced cities and offices (Blender/Cycles) with live parallax, traffic and animated 3D characters, glossy 3D icons. Sources and credits: [art/README.md](art/README.md).
 
 ## Repository layout
 

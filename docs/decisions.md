@@ -368,3 +368,14 @@ be revisited cheaply.
     hill), which also covers the US and carries the scene-instancing
     perf pass. PR #39's scenes are superseded, not lost — they remain
     in its branch history if ever wanted as alternates.
+49. **3D graphics rework (user request, December 2026)**: every scene,
+    character and icon was replaced. Real-time 3D alone could not look
+    photoreal on a phone, and flat renders alone could not move, so
+    scenes are Cycles plates with a matching depth map, unprojected back
+    into geometry in three.js: ray-traced light at rest, true parallax
+    when dragged, live characters and traffic depth-tested inside.
+    Pictograms became a colour font (Fluent 3D + own renders) so that
+    toasts and <select> options get them too, and nothing reloads when
+    the 2 Hz refresh rebuilds the markup. The "zero runtime dependency"
+    rule was dropped for three.js, loaded lazily. Gameplay, balance and
+    saves are untouched.

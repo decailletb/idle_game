@@ -32,7 +32,7 @@ export const assetMeta = <T>(path: string): T | null =>
   (METAS[`../../assets/${path}.json`] as T | undefined) ?? null;
 
 const images = new Map<string, Promise<HTMLImageElement>>();
-const LIMIT = 60;
+const LIMIT = 14; // decoded plates are ~5 MB each
 
 /** Decoded image, shared and lightly cached. */
 export function loadImage(path: string): Promise<HTMLImageElement> {

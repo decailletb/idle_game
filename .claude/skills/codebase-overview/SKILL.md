@@ -5,7 +5,7 @@ description: Architecture map of Idle Silicon Valley - directories, key modules,
 
 # Codebase overview
 
-TypeScript PWA, Vite, vanilla DOM, vitest; zero runtime dependencies. Core loop: buy workstation → worker auto-seated → work/sec flows into the desk's assigned project → completion pays out and auto-repeats (reward growth soft-caps per site) → upgrade/hire/train/promote/unlock → own the city → expand to a new country. No tapping for core progress; offline progress (24 h cap) reuses the same `tick()`.
+TypeScript PWA, Vite, vanilla DOM, vitest; one runtime dependency (three.js, lazy chunk). Core loop: buy workstation → worker auto-seated → work/sec flows into the desk's assigned project → completion pays out and auto-repeats (reward growth soft-caps per site) → upgrade/hire/train/promote/unlock → own the city → expand to a new country. No tapping for core progress; offline progress (24 h cap) reuses the same `tick()`.
 
 ## Data flow
 
@@ -29,9 +29,9 @@ TypeScript PWA, Vite, vanilla DOM, vitest; zero runtime dependencies. Core loop:
 
 ## src/ui/
 
-`ui.ts` (5 tabs — Map, Office (drill-down: companies → building → floor/staff room, hire bottom-sheet), Shop (funding rounds + vault), VsCoin (daily contracts + missions + SKUs), Stats; 2 Hz innerHTML re-render + 60 fps HUD `textContent` writes, `buildSkeleton()` owns HUD ids and rebuilds on language change; badge chips: vault, builders, VsCoin/missions dot; event/story modals share `modal-zone`), `officeScene.ts` and `cityMap.ts` (large SVG scenes; `cityMapSvg(themeId, sites, countryId)` with per-country `COUNTRY_THEMES`), `persona.ts` (deterministic per-worker cartoon art), `portraits.ts`/`portraitArt.ts`/`gabrielPortrait.ts` (painted portraits), `itemArt.ts`, `icons.ts`, `fx.ts` (canvas particles, SFX/chimes, chiptune loop — see the audio-chiptune skill), `gabriel.ts` (dialog panel), `coachPlacement.ts` (tutorial popup anchoring).
+`ui.ts` (5 tabs — Map, Office (drill-down: companies → building → floor/staff room, hire bottom-sheet), Shop (funding rounds + vault), VsCoin (daily contracts + missions + SKUs), Stats; 2 Hz innerHTML re-render + 60 fps HUD `textContent` writes, `buildSkeleton()` owns HUD ids and rebuilds on language change; badge chips: vault, builders, VsCoin/missions dot; event/story modals share `modal-zone`), `views3d.ts` (state -> scene markup + tap targets), `scene3d.ts` (`<isv-scene>`: canvases that survive the 2 Hz rebuild), `three/` (plates, relief, characters, traffic, shared renderer), `persona.ts` (deterministic looks), `portraits.ts` (live 3D portraits, raster cards, SVG fallback in `portraitArt.ts`/`gabrielPortrait.ts`), `icons.ts` (glyphs of the generated emoji font), `fx.ts` (canvas particles, SFX/chimes, chiptune loop — see the audio-chiptune skill), `coachPlacement.ts` (tutorial popup anchoring).
 
-⚠ The art files are 40–80 KB each. Grep for the builder you need, then Read line ranges — never whole files.
+Art sources live in `art/` (Blender scripts); see the art-svg skill.
 
 ## src/i18n/
 

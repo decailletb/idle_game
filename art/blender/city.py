@@ -1,11 +1,10 @@
 """Photoreal country dioramas.
 
   city.py plates <cc> <theme> <outdir> [scale samples]   Cycles plate + per-site crops
-  city.py proxy  <cc>                                     light GLB the plate is projected on
-  city.py sites                                           GLB with the 8 HQs + empty lot + works
+  city.py layout                                          cameras and lots for the game
 
-The game (src/ui/three/city.ts) projects the plate back onto the proxy from the
-very same camera, so the view keeps true parallax with path-traced lighting.
+Each plate comes with its depth map: the game (src/ui/three/relief.ts) turns the
+picture back into geometry, so the view keeps true parallax with path-traced light.
 """
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -868,36 +867,6 @@ def plates(cc, theme, outdir, scale=1.0, samples=72, base_only=False):
     print('DONE', cc, theme, round(time.time() - t0), 's', flush=True)
 
 
-def proxy(cc):
-    reset()
-    g, h = terrain(cc, 1.15)
-    # drop terrain the camera can never see
-    bm = bmesh.new()
-    bm.from_mesh(g.data)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.calc_center_median().x) > 27 + max(0, f.calc_center_median().y) * .2], context='FACES')
-    bm.to_mesh(g.data)
-    bm.free()
-    g.data.materials.append(kit.mat(SPEC[cc]['grass'][0], 'matte'))
-    compose(cc, h)
-    st = take('static')
-    print('PROXY', cc, len(st.data.vertices), len(g.data.vertices))
-    flatten(g)
-    flatten(st)
-    export(f'{SCR}/raw-{cc}.glb', [g, st])
-
-
-def site_kit():
-    reset()
-    obs = []
-    for k, fn in list(S.SITES.items()) + [('free', S.for_sale), ('works', S.works)]:
-        fn()
-        o = take(k)
-        print('SITE', k, len(o.data.vertices))
-        flatten(o)
-        obs.append(o)
-    export(f'{SCR}/raw-sites.glb', obs)
-
-
 def cams_json():
     out = {}
     for k, c in CAMS.items():
@@ -910,10 +879,7 @@ def cams_json():
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     a = sys.argv
-    if a[1] == 'proxy':
-        proxy(a[2])
-    elif a[1] == 'sites':
-        site_kit()
+    if a[1] == 'layout':
         cams_json()
     else:
         plates(a[2], a[3], a[4], *(float(a[5]), int(a[6])) if len(a) > 6 else (), base_only=os.environ.get('BASE') == '1')

@@ -269,6 +269,9 @@ export class PlateScene {
     s.phi += l.y;
     this.camera.position.setFromSpherical(s).add(target);
     this.camera.lookAt(target);
+    // lean in a little: the frame never runs past the edge of the plate
+    this.camera.zoom = 1 + 1.35 * Math.abs(l.x) + 1.2 * Math.abs(l.y);
+    this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
     return Math.abs(l.tx - l.x) + Math.abs(l.ty - l.y) > 0.0004;
   }

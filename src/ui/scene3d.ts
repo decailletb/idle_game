@@ -175,7 +175,7 @@ export function installScenes(): void {
           e = entries.get(key);
           if (!e) {
             e = {
-              scene: new mod.PlateScene(this.classList.contains('scene-lean') ? 0.075 : 0),
+              scene: new mod.PlateScene(this.classList.contains('scene-lean') ? 0.058 : 0),
               host: null,
               seen: true,
               usedAt: 0,

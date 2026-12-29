@@ -163,11 +163,18 @@ export class Fx {
       const alpha = 1 - p.life / p.maxLife;
       ctx.globalAlpha = alpha;
       ctx.fillStyle = p.color;
+      // confetti tumbles (width shrinks and grows), beads get a soft highlight
+      ctx.beginPath();
       if (p.shape === 'rect') {
-        ctx.fillRect(p.x, p.y, p.size, p.size);
+        const w = p.size * 1.5 * Math.abs(Math.cos(p.life * 9 + p.maxLife * 40));
+        ctx.roundRect(p.x - w / 2, p.y, Math.max(0.6, w), p.size, 1);
+        ctx.fill();
       } else {
+        ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.55)';
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
+        ctx.arc(p.x - p.size * 0.18, p.y - p.size * 0.2, p.size * 0.2, 0, Math.PI * 2);
         ctx.fill();
       }
       return true;
@@ -179,7 +186,7 @@ export class Fx {
       if (t.life >= maxLife) return false;
       const alpha = 1 - t.life / maxLife;
       ctx.globalAlpha = alpha;
-      ctx.font = `800 ${t.big ? 24 : 16}px 'Baloo 2', system-ui, sans-serif`;
+      ctx.font = `800 ${t.big ? 24 : 16}px 'Emoji 3D', 'Baloo 2', system-ui, sans-serif`;
       ctx.fillStyle = t.big ? '#c99700' : '#1f9d55';
       ctx.strokeStyle = 'rgba(255,255,255,0.85)';
       ctx.lineWidth = 3;

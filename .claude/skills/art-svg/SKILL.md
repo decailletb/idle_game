@@ -1,24 +1,24 @@
 ---
 name: art-svg
-description: Conventions for SVG art in Idle Silicon Valley - cartoon office/city scenes, item art, deterministic employee personas, player avatar, and the painted character-portrait exception. Read before creating or editing any art builder in src/ui/.
+description: Conventions for the 3D art of Idle Silicon Valley - Blender plates for cities and offices, the live character kit, the pictogram font, deterministic employee looks. Read before creating or editing any art in art/, src/ui/three/ or src/ui/icons.ts.
 ---
 
-# SVG art conventions
+# 3D art conventions
 
-Two art systems coexist. Rules common to both: **no SVG filters**, **memoised builders**, **unique gradient-id prefixes** per builder.
+(The skill keeps its old name; hand-drawn SVG scenes are gone.) Full spec:
+`docs/design-system.md`. Commands and credits: `art/README.md`.
 
-## Cartoon system (default) — full spec in `docs/design-system.md`
-
-- Hand-drawn cartoon style: ink outlines, cel shading.
-- Employee personas are deterministic-per-worker: `src/ui/persona.ts`, FNV-1a hash + `>>>` shifts. Extend with **new** shifts; never change existing ones — that would reshuffle every player's existing workers.
-- Player avatar is explicit state (`state.player.look`), validated in `src/game/player.ts` — not hash-derived.
-
-## Painted portraits (exception) — full spec in `docs/portraits.md`
-
-- Used by worker/candidate cards, the customizer preview, and Gabriel dialogs: `src/ui/portraits.ts`.
-- Semi-realistic painted style: raster from `public/portraits/` when a file exists, painted SVG placeholder otherwise (`portraitArt.ts`, `gabrielPortrait.ts`).
-- Cartoon ink-outline rules do **not** apply here; no-filters / memoised / unique-gradient-id rules still do.
-
-## Working in these files
-
-`officeScene.ts` (77 KB), `cityMap.ts` (62 KB), `persona.ts` (57 KB), `itemArt.ts` (49 KB), `portraitArt.ts` (43 KB) are large: Grep for the builder function you need and Read line ranges — never whole files.
+- **Scenes** are Cycles plates plus depth maps. Never edit the `.webp` or `.json`
+  files by hand: change `art/blender/*.py` and re-render. Cameras and slots are
+  exported to `layout.json`; geometry in `art/blender` and the numbers in
+  `src/ui/three/traffic.ts` (roads) must stay in step.
+- **Characters**: `art/blender/chars.py` -> `kit.glb`. Part names are the contract
+  with `src/ui/three/chars.ts`.
+- **Employee looks** are deterministic: `src/ui/persona.ts`, FNV-1a hash + `>>>`
+  shifts. Extend with **new** shifts, never change existing ones. The player's
+  avatar is explicit state (`state.player.look`).
+- **Pictograms** are glyphs of the generated font. A new emoji in the UI needs
+  `art/build_emoji_font.py`; without it the system emoji shows.
+- **Portraits**: `docs/portraits.md`. The SVG painters remain as no-WebGL and test
+  fallback: no SVG filters, memoised, unique gradient ids.
+- Only free assets: CC0 (Poly Haven) or MIT, credited in `art/README.md`.
