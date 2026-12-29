@@ -1914,6 +1914,7 @@ input.music-volume {
 }
 
 .settings-row {
+  align-items: center;
   gap: 6px;
   margin-bottom: 8px;
 }
@@ -1987,6 +1988,12 @@ body:is([data-view='map'], [data-view^='office-']) .hero-reward .muted {
 
 .hud-badges #hud-vscoin {
   order: -1;
+}
+
+/* Settings buttons share the small format. */
+.settings-row .btn {
+  padding: 7px 11px;
+  font-size: 0.82rem;
 }
 
 /* Second lines and long labels give way before buttons do. */
