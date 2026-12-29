@@ -7,6 +7,7 @@ Everything visible in the game is rendered from the scripts in this folder.
 | City plates `src/assets/city/<country>-<theme>*` | `python art/blender/city.py` |
 | Cars, boats, clouds | `python art/blender/sprites.py` |
 | Office rooms, desks, perks, roof, lobby, founder offices | `python art/blender/office.py` |
+| City blocks, shops, pedestrians | `art/blender/urban.py`, used by `city.py plates` |
 | Character kit `src/assets/chars/kit.glb` | `python art/blender/chars.py glb`, then `gltf-transform weld`, `simplify --ratio 0.45 --error 0.0006`, `meshopt --level medium` |
 | Item icons, Gabriel, player cards, app icon | `python art/blender/icons.py` |
 | Pictogram font | `python art/build_emoji_font.py <fluent assets> <icon renders>` |

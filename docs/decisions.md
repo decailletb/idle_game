@@ -379,3 +379,8 @@ be revisited cheaply.
     the 2 Hz refresh rebuilds the markup. The "zero runtime dependency"
     rule was dropped for three.js, loaded lazily. Gameplay, balance and
     saves are untouched.
+50. **Second look pass (user answers)**: characters moved from big-headed
+    figurines to natural proportions; every city got a dense urban fabric
+    (`art/blender/urban.py`); the picture runs edge to edge with a compact
+    HUD; and a dark theme was added. `settings.theme` is additive on save
+    v10 (default `light`, repaired in `migrate()`), so no version bump.
