@@ -78,10 +78,10 @@ void main() {
   if (uHasWater > 0.5) {
     float m = smoothstep(0.35, 0.8, texture2D(uWater, vUv).r);
     if (m > 0.0) {
-      vec2 p = vWorld.xz * vec2(1.6, 3.4);
+      vec2 p = vWorld.xz * vec2(1.1, 2.6);
       float n = noise(p + vec2(uTime * 0.5, uTime * 0.22)) * noise(p * 1.9 - vec2(uTime * 0.42, 0.0));
       float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11));
-      c.rgb += m * (smoothstep(0.42, 0.72, n) * 0.30 * (0.35 + lum) + (n - 0.25) * 0.05);
+      c.rgb += m * (smoothstep(0.30, 0.85, n) * 0.20 * (0.4 + lum) + (n - 0.25) * 0.06);
     }
   }
   gl_FragColor = vec4(c.rgb, 1.0);
