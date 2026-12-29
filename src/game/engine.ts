@@ -195,6 +195,7 @@ export function createInitialState(now = Date.now(), countryId: CountryId = DEFA
       musicVolume: 0.5,
       timeScale: 1,
       language: 'auto',
+      theme: 'light',
     },
     story: { seen: [], queue: [] },
     tutorial: { step: 0, done: false, giftGiven: false },

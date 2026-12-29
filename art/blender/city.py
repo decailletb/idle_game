@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, real
 from landmarks import *
 import sites as S
+import urban as U
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 from mathutils import noise as mn
 import numpy as np
@@ -540,13 +541,12 @@ def compose(cc, h):
             P(lambda: bamboo(i), x, y, s=1.2, r=.9)
         for x, y in ((-2.7, 18.6), (3.0, 18.4), (-2.6, 2.0), (2.7, -3.6)):
             P(lantern_post, x, y, s=.8, r=.4)
-    i = 0
-    for y in (-16.6, -13.4, -7.6, -5.0, 2.8, 5.4, 11.4, 14.2, 17.6):
-        for x in (-13.6, 13.6, -16.2, 16.2):
-            i += 1
-            if put(x + rnd.uniform(-.3, .3), y, 1.2):
-                with at(used[-1][0], y, 0, rz=rnd.choice((0, 0, 12, -15)) if abs(x) < 15 else 0):
-                    house(cc, seed=i, s=1.0)
+    take('static')
+
+    def free(x, y, r):
+        return (dry(cc, x, y, r + .3) and all(abs(x - sx) > 3.8 + r or abs(y - sy) > 3.0 + r for sx, sy in SLOTS.values())
+                and all(q == 0 or math.hypot(x - a, y - b_) < .01 or math.hypot(x - a, y - b_) > r + q * .9 for a, b_, q in used))
+    U.fabric(cc, h, used, free, lambda x, y: dry(cc, x, y, .2), STREETS, ave)
     n = {'sa': 26, 'fr': 74, 'us': 70}.get(cc, 90)
     tries = k = 0
     while k < n and tries < 2500:
@@ -561,7 +561,7 @@ def compose(cc, h):
                     veg(x, y, rnd.uniform(.75, 1.2), k)
     # moving traffic is animated by the game (see art/blender/sprites.py)
     if os.environ.get('TRAFFIC') != '1':
-        return
+        return used
     cols = ('#c9ccd0', '#17181b', '#8c2f2a', '#22384f', '#e9e9e6', '#5d6266')
     i = 0
     for y in (-16.5, -12.6, -6.6, 3.9, 6.4, 13.2):
@@ -575,6 +575,7 @@ def compose(cc, h):
             s = 1 if j % 2 else -1
             with at(x, y + s * .42, .02, 0 if s < 0 else 180):
                 S.vehicle(cols[(j + int(y)) % 6], ('car', 'bus', 'car', 'truck')[(j + (y > 0)) % 4] if j != 2 else 'car')
+    return used
 
 
 def valley_letters(h):
@@ -598,7 +599,7 @@ def castle_only():
         landmarks.hill = f
 
 
-def forest(cc, h):
+def forest(cc, h, used=()):
     """Background woodland as instances (render only)."""
     sp = SPEC[cc]
     rnd = random.Random(9)
@@ -632,6 +633,8 @@ def forest(cc, h):
             continue
         if sp['snow'] > 50 and z > 6.5 and cc in ('sa', 'it'):
             continue
+        if any(math.hypot(x - a, y - b_) < q + .5 for a, b_, q in used):
+            continue
         src = rnd.choice(protos)
         o = bpy.data.objects.new('f', src.data)
         k = rnd.uniform(.75, 1.35)
@@ -639,13 +642,15 @@ def forest(cc, h):
         bpy.context.scene.collection.objects.link(o)
         n += 1
     rnd = random.Random(21)
-    for _ in range(420 if cc != 'sa' else 160):                                        # hamlets
+    for _ in range(900 if cc != 'sa' else 160):                                        # hamlets
         x, y = rnd.uniform(-32, 32), rnd.uniform(-28, 62)
         if abs(x) < 18.5 and Y0 - 5 < y < Y1 + 2.5 or not dry(cc, x, y, 1.3):
             continue
         if cc == 'us' and -5 < x < 5.6 and 24 < y < 32:
             continue
-        if mn.noise((x * .11 + 9, y * .11, 2.5)) < .16 or h(x, y) > 2.6:
+        if any(math.hypot(x - a, y - b_) < q + 1.2 for a, b_, q in used):
+            continue
+        if mn.noise((x * .11 + 9, y * .11, 2.5)) < .02 or h(x, y) > 2.6:
             continue
         o = bpy.data.objects.new('v', rnd.choice(vill).data)
         o.location, o.rotation_euler = (x, y, h(x, y) - .05), (0, 0, R(rnd.choice((0, 15, -20, 90))))
@@ -781,9 +786,9 @@ def plates(cc, theme, outdir, scale=1.0, samples=72, base_only=False):
     me.from_pydata([(GX0, GY0, -.3), (GX1, GY0, -.3), (GX1, GY1, -.3), (GX0, GY1, -.3)], [], [(0, 1, 2, 3)])
     me.materials.append(water_material(cc))
     bpy.context.scene.collection.objects.link(bpy.data.objects.new('w', me))
-    compose(cc, h)
-    take('static')
-    forest(cc, h)
+    used_ = compose(cc, h)
+    take('static2')
+    forest(cc, h, used_)
     lots = {}
     for k, (x, y) in SLOTS.items():
         for st, fn in (('free', S.for_sale), ('built', S.SITES[k]), ('works', S.works)):

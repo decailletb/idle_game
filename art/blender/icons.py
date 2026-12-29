@@ -101,6 +101,7 @@ def shoot(path, obs, look_z, dist, w, exposure=0.0, samples=128, x=0):
 
 def player(n):
     reset()
+    chars.DETAIL = True
     P = chars.build()
     k = dict(zip(('skin', 'hair', 'hairstyle', 'eye', 'brow', 'mouth', 'beard', 'acc', 'shirt'), PLAYERS[n - 1]))
     obs = chars.person(P, 0, k, 'stand', z=0, rz=(16, -16)[n % 2], fit=PLAYERS[n - 1][9])
@@ -111,7 +112,7 @@ def player(n):
     area((1.9, .9, 1.3), (0, 0, .7), .8, 60, '#d9e8ff')
     area((-1.4, 1.5, 1.5), (0, 0, .7), .6, 36, '#fff3dd')
     p = f'{SCR}/player-{n:02d}.png'
-    shoot(p, obs, .69, 2.05, 384, .1)
+    shoot(p, obs, .628, 1.78, 384, .1)
     backed(p, f'{PUB}/player-{n:02d}.webp', SKY[(n - 1) % 8])
 
 

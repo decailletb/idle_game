@@ -164,6 +164,16 @@ describe('beta reset (pre-v8 saves are discarded)', () => {
 });
 
 describe('migrate (same-version hygiene)', () => {
+  it('defaults and repairs the interface theme', () => {
+    const save = createInitialState();
+    delete (save.settings as Partial<GameState['settings']>).theme;
+    expect(migrate(save).settings.theme).toBe('light');
+    (save.settings as { theme: string }).theme = 'neon';
+    expect(migrate(save).settings.theme).toBe('light');
+    save.settings.theme = 'dark';
+    expect(migrate(JSON.parse(JSON.stringify(save))).settings.theme).toBe('dark');
+  });
+
   it('fills music settings defaults into saves written before they existed', () => {
     const state = createInitialState(NOW);
     const oldSave = JSON.parse(JSON.stringify(state)) as GameState;

@@ -19,6 +19,7 @@ import { loadGame, saveGame } from './game/save';
 import type { GameState } from './game/types';
 import { lookup, resolveLang, setCurrentLang, t } from './i18n';
 import { Fx } from './ui/fx';
+import { applyTheme } from './ui/theme';
 import { installScenes } from './ui/scene3d';
 import { UI } from './ui/ui';
 
@@ -41,9 +42,11 @@ fx.setMusic(state.settings.music);
 fx.floatsEnabled = state.settings.floatingNumbers;
 // Ambient scene animation obeys the Animations toggle (CSS pauses it).
 document.body.classList.toggle('anim-off', !state.settings.animations);
+applyTheme(state.settings.theme);
 
 const ui = new UI(root, state, fx, (next) => {
   state = next;
+  applyTheme(state.settings.theme);
   ui.replaceState(next);
   saveGame(state);
 });

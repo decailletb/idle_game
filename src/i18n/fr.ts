@@ -25,6 +25,12 @@ export const fr: Record<keyof typeof en, string> = {
   'ui.welcomeBackTitle': 'Bon retour !',
   'ui.welcomeBackAway': 'Pendant votre absence de {time}, votre équipe a continué à livrer :',
   'ui.offlineCapNote': 'La progression hors ligne couvre les premières {cap} d’une absence.',
+  'ui.theme': 'Apparence',
+  'ui.theme.light': 'Clair',
+  'ui.theme.dark': 'Sombre',
+  'ui.theme.auto': 'Comme l’appareil',
+  'ui.reward': 'gain',
+  'ui.salariesPerSec': 'salaires {amount}/s',
   'ui.animationsOn': 'Animations activées',
   'ui.animationsOff': 'Animations désactivées',
   'ui.floatsOn': 'Nombres flottants activés',
@@ -334,7 +340,7 @@ export const fr: Record<keyof typeof en, string> = {
   'look.outfit': 'Tenue',
   'look.accessory': 'Accessoire',
   'look.portrait': 'Portrait',
-  'look.portraitClassic': 'Look dessiné',
+  'look.portraitClassic': 'Look personnalisé',
 
   // --- Tutoriel (Gabriel parle) -------------------------------------------
   'tutorial.welcome.text':

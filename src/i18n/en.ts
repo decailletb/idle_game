@@ -29,6 +29,12 @@ export const en = {
   'ui.welcomeBackTitle': 'Welcome back!',
   'ui.welcomeBackAway': 'While you were away for {time}, your team kept shipping:',
   'ui.offlineCapNote': 'Offline progress covers the first {cap} of an absence.',
+  'ui.theme': 'Appearance',
+  'ui.theme.light': 'Light',
+  'ui.theme.dark': 'Dark',
+  'ui.theme.auto': 'Same as device',
+  'ui.reward': 'reward',
+  'ui.salariesPerSec': 'salaries {amount}/s',
   'ui.animationsOn': 'Animations on',
   'ui.animationsOff': 'Animations off',
   'ui.floatsOn': 'Floating numbers on',
@@ -334,7 +340,7 @@ export const en = {
   'look.outfit': 'Outfit',
   'look.accessory': 'Accessory',
   'look.portrait': 'Portrait',
-  'look.portraitClassic': 'Drawn look',
+  'look.portraitClassic': 'Custom look',
 
   // --- Tutorial (Gabriel speaking) ----------------------------------------
   'tutorial.welcome.text':

@@ -26,7 +26,8 @@ export interface CharSpec {
 export type Pose = 'sit' | 'stand' | 'idle';
 
 /** Blender kit constants (art/blender/chars.py). */
-const HEAD_Z = 0.69;
+const HEAD_Z = 0.642;
+const HEAD_SCALE = 0.755; // vertical
 const EYE: [number, number] = [0.37, 0.1];
 const SHOULDER: [number, number] = [0.182, 0.375];
 export const HIP = { sit: 0.5, stand: 0.73, idle: 0.73 } as const;
@@ -57,6 +58,8 @@ const SLOTS: Record<string, [string | null, number, number]> = {
   tongue: ['#e2706b', 0.4, 0],
   mouth: ['#551c1c', 0.6, 0],
 };
+
+const CLOTH = new Set(['shirt', 'pants', 'slate', 'jacket', 'cloth', 'red']);
 
 interface PartGeo {
   slot: string;
@@ -112,10 +115,30 @@ function material(): MeshStandardMaterial {
   shared = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
   shared.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aRm;\nvarying vec3 vRm;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRm = aRm;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 aRm;\nvarying vec4 vRm;\nvarying vec3 vAt;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRm = aRm;\nvAt = position;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vRm;')
+      .replace('#include <common>', `#include <common>
+varying vec4 vRm;
+varying vec3 vAt;
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
+}`)
+      // hair strands and cloth folds, drawn on the model itself
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        if (vRm.w > 1.5) {
+          diffuseColor.rgb *= 0.86 + 0.2 * n2(vec2(vAt.y * 26.0 + n2(vAt.xz * 14.0) * 3.0, atan(vAt.x, vAt.z) * 5.0))
+            + 0.05 * n2(vAt.xy * 420.0);
+        } else if (vRm.w > 0.5) {
+          float a = atan(vAt.x, vAt.z + 0.02);
+          diffuseColor.rgb *= 0.70 + 0.34 * n2(vec2(a * 38.0 + n2(vAt.xy * 30.0) * 2.5, vAt.y * 9.0)) + 0.14 * n2(vec2(a * 90.0, vAt.y * 16.0));
+        }`,
+      )
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRm.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRm.y;')
       .replace(
@@ -154,7 +177,7 @@ function mesh(parts: [string, Matrix4?][], cols: Record<string, Color>): Mesh {
   const pos = new Float32Array(nv * 3);
   const nor = new Float32Array(nv * 3);
   const col = new Float32Array(nv * 3);
-  const rm = new Float32Array(nv * 3);
+  const rm = new Float32Array(nv * 4);
   const idx = new Uint32Array(ni);
   const v = new Vector3();
   let p = 0;
@@ -168,9 +191,10 @@ function mesh(parts: [string, Matrix4?][], cols: Record<string, Color>): Mesh {
       if (m) v.applyMatrix4(m);
       v.toArray(pos, (p + i) * 3);
       c.toArray(col, (p + i) * 3);
-      rm[(p + i) * 3] = ro;
-      rm[(p + i) * 3 + 1] = me;
-      rm[(p + i) * 3 + 2] = g.slot === 'halo' ? 1.2 : 0;
+      rm[(p + i) * 4] = ro;
+      rm[(p + i) * 4 + 1] = me;
+      rm[(p + i) * 4 + 2] = g.slot === 'halo' ? 1.2 : 0;
+      rm[(p + i) * 4 + 3] = g.slot === 'hair' ? 1 : CLOTH.has(g.slot) ? 2 : 0;
     }
     nor.set(g.nor, p * 3);
     for (let i = 0; i < g.idx.length; i++) idx[k++] = g.idx[i] + p;
@@ -180,7 +204,7 @@ function mesh(parts: [string, Matrix4?][], cols: Record<string, Color>): Mesh {
   geo.setAttribute('position', new BufferAttribute(pos, 3));
   geo.setAttribute('normal', new BufferAttribute(nor, 3));
   geo.setAttribute('color', new BufferAttribute(col, 3));
-  geo.setAttribute('aRm', new BufferAttribute(rm, 3));
+  geo.setAttribute('aRm', new BufferAttribute(rm, 4));
   geo.setIndex(new BufferAttribute(idx, 1));
   const out = new Mesh(geo, material());
   out.frustumCulled = false;
@@ -229,7 +253,7 @@ export class Character {
 
     const e = look.eyeStyle;
     const open = OPEN_EYES.has(e);
-    const y = 0.205 * EYE[1];
+    const y = 0.205 * EYE[1] * HEAD_SCALE;
     const lift = new Matrix4().makeTranslation(0, -y, 0);
     for (const k of ['l', 'r'] as const) {
       const style = e === 4 ? (k === 'l' ? 0 : 3) : e;

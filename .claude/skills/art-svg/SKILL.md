@@ -12,6 +12,8 @@ description: Conventions for the 3D art of Idle Silicon Valley - Blender plates 
   files by hand: change `art/blender/*.py` and re-render. Cameras and slots are
   exported to `layout.json`; geometry in `art/blender` and the numbers in
   `src/ui/three/traffic.ts` (roads) must stay in step.
+  The dense urban fabric (blocks, cafes, pedestrians) is `art/blender/urban.py`;
+  each country has its own building style there.
 - **Characters**: `art/blender/chars.py` -> `kit.glb`. Part names are the contract
   with `src/ui/three/chars.ts`.
 - **Employee looks** are deterministic: `src/ui/persona.ts`, FNV-1a hash + `>>>`

@@ -19,8 +19,8 @@ function studio(): Scene {
   rim.position.set(1.8, 1.2, -1.6);
   scene.add(key, rim, turntable);
   camera = new PerspectiveCamera(22, 1, 0.1, 10);
-  camera.position.set(0, 0.8, 2.05);
-  camera.lookAt(0, 0.69, 0);
+  camera.position.set(0, 0.72, 1.62);
+  camera.lookAt(0, 0.628, 0);
   return scene;
 }
 

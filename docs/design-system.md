@@ -5,7 +5,8 @@ Direction artistique :
 - **Décors** (villes, bureaux, toits, halls) : **photoréalistes**, modélisés et
   rendus en path tracing dans Blender/Cycles (`art/blender/`), matériaux PBR et
   ciels HDRI Poly Haven.
-- **Personnages** : figurines 3D lisses, **en temps réel** (three.js), assemblées
+- **Personnages** : personnages 3D aux proportions naturelles (~5 têtes), mèches
+  et tissus dessinés par le shader, **en temps réel** (three.js), assemblées
   depuis un kit. Chaque employé garde ses traits (graine déterministe).
 - **Icônes, objets, emojis** : 3D glossy (Fluent Emoji 3D + rendus Blender), dans
   une police couleur.
@@ -39,6 +40,17 @@ Les tokens vivent dans `:root` (`src/style.css`) : `--ink` (texte), `--surface`,
 
 Accents de spécialisation : adaptés au daltonisme (Okabe-Ito), ne pas les
 modifier sans revérifier.
+
+Thème sombre : `:root[data-theme='dark']` redéfinit les mêmes tokens (réglage
+`settings.theme` : clair, sombre, comme l'appareil ; `src/ui/theme.ts`). Toute
+nouvelle surface doit utiliser un token, sinon ajouter sa variante sombre dans le
+bloc « Dark theme » de `src/style.css`.
+
+## Mise en page
+
+Le décor d'abord : ville et bureaux vont d'un bord à l'autre de l'écran, le HUD
+tient sur deux lignes (les pastilles défilent) et le projet en cours se réduit à
+une barre sur ces écrans (`body[data-view]`).
 
 ## Composants
 

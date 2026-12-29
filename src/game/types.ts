@@ -276,6 +276,8 @@ export interface Settings {
   timeScale: number;
   /** UI language: explicit choice or browser auto-detection. */
   language: 'auto' | 'en' | 'fr';
+  /** Interface colours: light, dark, or follow the device. */
+  theme: 'light' | 'dark' | 'auto';
 }
 
 /** Narrative progress (see src/game/story.ts). */

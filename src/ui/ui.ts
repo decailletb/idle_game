@@ -218,6 +218,7 @@ import {
 } from './portraits';
 import { icon, projectArt, stationArt, upgradeArt, type IconName } from './icons';
 import { greet } from './scene3d';
+import { applyTheme } from './theme';
 import {
   cityView,
   floorView,
@@ -358,7 +359,7 @@ export class UI {
             <span class="spec-badge" id="hero-spec"></span>
           </div>
           <div class="hero-reward">
-            <span class="muted">reward</span>
+            <span class="muted">${t('ui.reward')}</span>
             <strong id="hero-reward"></strong>
           </div>
         </div>
@@ -406,7 +407,7 @@ export class UI {
       incomeEl.textContent = `${income >= 0 ? '▲' : '▼'} ${formatMoney(income)}/s`;
       incomeEl.classList.toggle('negative', income < 0);
     }
-    this.text('hud-salary', `salaries ${formatMoney(totalSalaries(s))}/s`);
+    this.text('hud-salary', t('ui.salariesPerSec', { amount: formatMoney(totalSalaries(s)) }));
     this.text('company-name', activeCompany(s).name);
     this.text('hud-vscoin-text', formatNumber(s.vsCoin));
 
@@ -890,6 +891,8 @@ export class UI {
     // point the interaction is over.
     if (periodic && this.formControlEngaged()) return;
     this.updateGoalChip();
+    // The stylesheet gives the picture more room on these screens.
+    document.body.dataset.view = this.tab === 'office' ? `office-${this.officeLevel}` : this.tab;
     for (const t of TABS) {
       document.getElementById(`tab-btn-${t.id}`)?.classList.toggle('active', t.id === this.tab);
     }
@@ -969,12 +972,11 @@ export class UI {
       return `
         <div class="card">
           <div class="card-row">
-            <span>${pack.emoji} <b>${name}</b></span>
-            <strong>+${formatMoney(cash)}</strong>
-          </div>
-          <p class="muted">${lookup(`shop.pack.${pack.id}.blurb`)}</p>
-          <div class="card-row">
-            <span></span>
+            <span class="card-emoji">${pack.emoji}</span>
+            <div class="card-main">
+              <h3>${name} <span class="pack-cash">+${formatMoney(cash)}</span></h3>
+              <span class="muted">${lookup(`shop.pack.${pack.id}.blurb`)}</span>
+            </div>
             <button class="btn btn-small ${affordable ? 'btn-primary' : ''}"
                     ${affordable ? '' : 'disabled'} data-action="buy-pack:${pack.id}">
               ${icon('vscoin', 14)} ${pack.vsCoin}
@@ -1433,7 +1435,7 @@ export class UI {
       <div class="section-head">
         <h2>🤝 ${t('ui.candidates')}</h2>
         <span class="muted ${c.workers.length > cap ? 'over-capacity' : ''}">
-          👥 ${t('ui.staffCount', { count: c.workers.length, cap })}
+          ${t('ui.staffCount', { count: c.workers.length, cap })}
         </span>
         <button class="btn btn-ghost" data-action="reroll"
                 ${walletMoney(s) >= c.candidateRerollCost ? '' : 'disabled'}>
@@ -2056,15 +2058,17 @@ export class UI {
       <div class="section-head">
         <span class="muted">${t('ui.desksUsed', { used: c.workstations.length, total: deskCapacity(c) })} ·
           ${c.floors}/${MAX_FLOORS} 🏢 ·
-          <span class="${c.workers.length > deskCapacity(c) ? 'over-capacity' : ''}">👥 ${t('ui.staffCount', { count: c.workers.length, cap: deskCapacity(c) })}</span></span>
+          <span class="${c.workers.length > deskCapacity(c) ? 'over-capacity' : ''}">${t('ui.staffCount', { count: c.workers.length, cap: deskCapacity(c) })}</span></span>
       </div>
       ${
         c.workers.length > deskCapacity(c)
           ? `<div class="warning-banner">⚠️ ${t('ui.overCapacity', { count: c.workers.length, cap: deskCapacity(c) })}</div>`
           : ''
       }
-      ${builderBar}
-      <div class="floor-actions">${floorBtn}</div>
+      <div class="office-bar">
+        ${builderBar}
+        <div class="floor-actions">${floorBtn}</div>
+      </div>
       <div class="building card">
         <div class="strip roof-strip" style="background-image:url(${roofStrip(wpId === 'neon' || wpId === 'gold')})"></div>
         ${floorBlocks.join('')}
@@ -2594,6 +2598,19 @@ export class UI {
                       ${s.settings.language === lang ? 'disabled' : ''}
                       data-action="set-language:${lang}">
                 ${t(`ui.lang.${lang}`)}
+              </button>`,
+              )
+              .join('')}
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">${t('ui.theme')}</span>
+            ${(['light', 'dark', 'auto'] as const)
+              .map(
+                (theme) => `
+              <button class="btn btn-small ${s.settings.theme === theme ? 'btn-primary' : ''}"
+                      ${s.settings.theme === theme ? 'disabled' : ''}
+                      data-action="set-theme:${theme}">
+                ${{ light: '☀️', dark: '🌙', auto: '📱' }[theme]} ${t(`ui.theme.${theme}`)}
               </button>`,
               )
               .join('')}
@@ -3161,6 +3178,12 @@ export class UI {
         if (name !== null) error = setPlayerName(s, name);
         break;
       }
+      case 'set-theme':
+        if (arg === 'light' || arg === 'dark' || arg === 'auto') {
+          s.settings.theme = arg;
+          applyTheme(arg);
+        }
+        break;
       case 'set-language': {
         error = setLanguage(s, arg);
         if (!error) {

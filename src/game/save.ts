@@ -361,6 +361,7 @@ export function migrate(parsed: Partial<GameState>, now = Date.now()): GameState
   if (!['auto', 'en', 'fr'].includes(state.settings.language)) {
     state.settings.language = 'auto';
   }
+  if (!['light', 'dark', 'auto'].includes(state.settings.theme)) state.settings.theme = 'light';
   state.settings.music = state.settings.music === true;
   state.settings.animations = state.settings.animations !== false;
   state.settings.floatingNumbers = state.settings.floatingNumbers !== false;

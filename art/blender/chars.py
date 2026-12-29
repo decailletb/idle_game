@@ -23,6 +23,7 @@ SLOT = {                                              # colour, roughness, metal
     'blush': ('#ea8272', .6, 0, 0, 0),
 }
 _c = {}
+DETAIL = False
 
 
 def slot(name, finish=None):
@@ -45,8 +46,23 @@ def slot(name, finish=None):
     if name == 'halo':
         b.inputs['Emission Color'].default_value = (*lin(col), 1)
         b.inputs['Emission Strength'].default_value = 2.2
+    if DETAIL and name in ('hair', 'shirt', 'pants', 'jacket', 'slate', 'cloth', 'red'):
+        relief(m, b, *(((55, 55, 5), .55, .010) if name == 'hair' else ((340, 340, 340), .30, .002)))
     _c[name] = m
     return m
+
+
+def relief(m, bsdf, scale, strength, dist):
+    """Hair strands / woven cloth as bump (portrait cards; the game draws its own)."""
+    N, L = m.node_tree.nodes, m.node_tree.links
+    co, mp, no, bp = (N.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexNoise', 'Bump'))
+    mp.inputs['Scale'].default_value = scale
+    no.inputs['Scale'].default_value, no.inputs['Detail'].default_value = 1, 4
+    bp.inputs['Strength'].default_value, bp.inputs['Distance'].default_value = strength, dist
+    L.new(co.outputs['Object'], mp.inputs[0])
+    L.new(mp.outputs[0], no.inputs['Vector'])
+    L.new(no.outputs[0], bp.inputs['Height'])
+    L.new(bp.outputs[0], bsdf.inputs['Normal'])
 
 
 def smooth(a, b, x):
@@ -55,7 +71,8 @@ def smooth(a, b, x):
 
 
 # --------------------------------------------------------------------- head --
-HZ = .69                                             # head centre above pelvis
+HZ = .642                                            # head centre above pelvis
+HEAD = (.70, .735, .755)                             # sculpted big, then scaled to natural proportions
 
 
 def surf(d, off=0.0):
@@ -120,18 +137,23 @@ def head_parts():
 
     def part(name):
         o = take(name)
+        for v in o.data.vertices:
+            v.co = Vector(tuple(c * k for c, k in zip(v.co, HEAD)))
         P[name] = o
         return o
     ball(lambda d: surf(d), 'skin')
     for s in (-1, 1):
         sph(.04, (s * .178, .012, -.02), 'skin', s=(.45, .85, 1.15), n=20, rot=(0, 0, s * -18))
         sph(.022, (s * .191, .004, -.02), 'lip', s=(.3, .7, 1.1), n=14, rot=(0, 0, s * -18))
-    sph(.026, tuple(on(0, -.10, .004)), 'skin', s=(.95, .8, .85), n=20)
-    lathe([(.078, -.32), (.07, -.24), (.066, -.16), (.07, -.10)], (0, .012, 0), 'skin', n=28)
+    tube(spline([tuple(on(0, .22, -.006)), tuple(on(0, .06, .006)), tuple(on(0, -.10, .020))], 6), .0125, 'skin', n=14, r2=.021)
+    sph(.0235, tuple(on(0, -.115, .017)), 'skin', s=(1, .95, .8), n=20)
+    for s in (-1, 1):
+        sph(.0145, tuple(on(s * .095, -.135, .006)), 'skin', s=(1, .9, .85), n=14)
+    lathe([(.112, -.36), (.096, -.30), (.089, -.22), (.086, -.14), (.088, -.08)], (0, .012, 0), 'skin', n=28)
     part('head')
     EA, EZ = .37, .10
 
-    def open_eye(s, k=1.0):
+    def open_eye(s, k=.80):
         p = on(s * EA, EZ, -.008)
         with at(*p, rz=math.degrees(s * EA)):
             sph(.041 * k, (0, 0, 0), 'white', s=(.86, .42, 1.08), n=24)
@@ -143,7 +165,7 @@ def head_parts():
     for s in (-1, 1):
         open_eye(s)
         part(f'eye0-{"lr"[s > 0]}')
-        open_eye(s, 1.2)
+        open_eye(s, .95)
         part(f'eye2-{"lr"[s > 0]}')
         face_arc(s * EA - .2, s * EA + .2, EZ - .05, .15, .0062, 'ink')
         part(f'eye1-{"lr"[s > 0]}')
@@ -419,7 +441,7 @@ def gear(part):
 # --------------------------------------------------------------------- body --
 
 def tprof(off=0.0, z0=-.10, z1=.47):
-    P = [(-.10, .150), (-.04, .166), (.06, .160), (.18, .164), (.30, .176), (.38, .172), (.425, .140), (.455, .092), (.47, .070)]
+    P = [(-.060, .146), (-.03, .154), (.06, .151), (.18, .161), (.30, .178), (.38, .173), (.425, .140), (.452, .096), (.468, .070)]
     out = []
     for z, r in P:
         if z0 <= z <= z1:
@@ -510,7 +532,7 @@ def body_parts(P):
         P[name] = take(name)
     pr = fine(tprof())
     torso_shell(pr, 'shirt')
-    torus(.074, .012, (0, 0, .462), 'shirt', n=32, m=10)
+    torus(.072, .010, (0, 0, .463), 'shirt', n=32, m=10)
     o = kit._cur[-1]
     for v in o.data.vertices:
         v.co.y *= .86
@@ -570,11 +592,18 @@ def body_parts(P):
         box(.10, .215, .022, (f.x, f.y - .035, f.z - .062), 'sole', b=.010, seg=3)
     def hips():
         sph(1, (0, 0, -.06), 'pants', s=(.150, .102, .095), n=28)
+    def belt():
+        o = torus(.1575, .0125, (0, 0, -.052), 'ink', n=40, m=8)
+        for v in o.data.vertices:
+            v.co.y *= .74
+        box(.036, .012, .028, (0, -.127, -.066), 'steel', b=.003)
     hips()
+    belt()
     for s in (-1, 1):
         leg([(s * .080, 0, -.06), (s * .088, -.18, -.045), (s * .092, -.34, -.055), (s * .092, -.385, -.13), (s * .092, -.375, -.29), (s * .092, -.36, -.425)], s)
     part('legs-sit')
     hips()
+    belt()
     for s in (-1, 1):
         leg([(s * .078, 0, -.08), (s * .082, -.008, -.27), (s * .086, .004, -.47), (s * .088, .012, -.655)], s)
     part('legs-stand')
