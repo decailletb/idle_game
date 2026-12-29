@@ -1154,6 +1154,8 @@ button.project-card {
 /* --- Personas & office floor --------------------------------------------- */
 
 .persona-slot {
+  width: 56px;
+  height: 56px;
   background: none;
   border: none;
   padding: 0;

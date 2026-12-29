@@ -20,6 +20,8 @@ Contract: `.claude/skills/session-handoff/SKILL.md`.
 
 ## Next action
 
+`npm test` 875/875, build and smoke test green on 2026-12-29.
+
 Collect the user's feedback on the new look and iterate.
 Backlog otherwise unchanged: external infra (push/ads/IAP/analytics) and
 the beta exit checklist.
