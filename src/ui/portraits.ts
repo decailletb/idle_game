@@ -1,8 +1,8 @@
 import { PLAYER_PORTRAIT_COUNT } from '../game/data';
 import type { PlayerLook, Specialization } from '../game/types';
-import type { GabrielPose } from './gabriel';
-import { gabrielPortrait } from './gabrielPortrait';
-import { personaLook, portraitSlot, resolvePlayer } from './persona';
+import type { CharSpec } from './three/chars';
+import { gabrielPortrait, type GabrielPose } from './gabrielPortrait';
+import { hashSeed, personaLook, portraitSlot, resolvePlayer } from './persona';
 import { paintedBust, type BustAccessory } from './portraitArt';
 
 /**
@@ -91,8 +91,48 @@ function rasterImg(url: string, size: number): string {
   return `<img class="portrait-img" src="${url}" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false"/>`;
 }
 
+// ---------------------------------------------------------------------------
+// Live 3D portraits: photographed once from the character kit, then cached.
+// ---------------------------------------------------------------------------
+
+const OUTFITS: ReadonlySet<string> = new Set(['mid', 'senior', 'architect', 'principal']);
+const SHOT_PX = 224;
+const SHOT_LIMIT = 160;
+const shots = new Map<string, string | null>(); // null = being taken
+let noShots = typeof document === 'undefined'; // tests, or no WebGL: painted SVG
+let queue: Promise<void> = Promise.resolve();
+
+function shot(spec: CharSpec, size: number, painted: () => string): string {
+  if (noShots) return painted();
+  // blink timing and desk props do not show on a portrait
+  const { blinkDelay: _b, deskProp: _d, ...look } = spec.look;
+  const id = hashSeed(JSON.stringify([look, spec.accessory, spec.outfit])).toString(36);
+  const hit = shots.get(id);
+  if (hit === undefined) {
+    shots.set(id, null);
+    if (shots.size > SHOT_LIMIT) shots.delete(shots.keys().next().value!);
+    queue = queue.then(async () => {
+      try {
+        const { shootPortrait } = await import('./three/portraits3d');
+        const url = await shootPortrait(spec, SHOT_PX);
+        if (!url) noShots = true;
+        else {
+          shots.set(id, url);
+          for (const img of document.querySelectorAll<HTMLImageElement>(`img[data-shot="${id}"]`)) img.src = url;
+        }
+      } catch {
+        shots.delete(id); // offline chunk: retried on a later render
+      }
+    });
+  }
+  const src = hit ?? EMPTY_IMG;
+  return `<img class="portrait-img portrait-3d" data-shot="${id}" src="${src}" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false"/>`;
+}
+
+const EMPTY_IMG = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
 /** Employee tier → painted-bust accessory (mirrors the cartoon tier gear). */
-const TIER_ACCESSORY: Record<string, BustAccessory> = {
+export const TIER_ACCESSORY: Record<string, BustAccessory> = {
   intern: 'cap-back',
   mid: 'glasses',
   senior: 'headphones',
@@ -101,7 +141,7 @@ const TIER_ACCESSORY: Record<string, BustAccessory> = {
 };
 
 /** Player accessory index → painted-bust accessory (persona.ts order). */
-const PLAYER_ACCESSORIES: BustAccessory[] = [
+export const PLAYER_ACCESSORIES: BustAccessory[] = [
   'none',
   'cap',
   'glasses',
@@ -120,25 +160,31 @@ export function employeePortrait(
   seed: string,
   specialization: Specialization,
   tierId: string,
-  size = 44,
+  size = 56,
 ): string {
   const slot = portraitSlot(seed, EMPLOYEE_PORTRAIT_COUNT);
   const url = urlFor(`employee-${pad2(slot + 1)}`);
   if (url) return rasterImg(url, size);
-  return paintedBust(personaLook(seed, specialization, tierId), TIER_ACCESSORY[tierId] ?? 'none', size);
+  const look = personaLook(seed, specialization, tierId);
+  const accessory = TIER_ACCESSORY[tierId] ?? 'none';
+  const outfit = OUTFITS.has(tierId) ? tierId : null;
+  return shot({ look, accessory, outfit }, size, () => paintedBust(look, accessory, size));
 }
 
 /**
  * Portrait of the player. `look.portrait` > 0 selects a raster card;
  * 0 (or a missing file) paints the look built from the customizer fields.
  */
-export function playerPortrait(look: PlayerLook, size = 44): string {
+export function playerPortrait(look: PlayerLook, size = 56): string {
   if (look.portrait > 0) {
     const url = urlFor(`player-${pad2(look.portrait)}`);
     if (url) return rasterImg(url, size);
   }
   const { look: resolvedLook, accessoryIdx } = resolvePlayer(look);
-  return paintedBust(resolvedLook, PLAYER_ACCESSORIES[accessoryIdx] ?? 'none', size);
+  const accessory = PLAYER_ACCESSORIES[accessoryIdx] ?? 'none';
+  return shot({ look: resolvedLook, accessory, outfit: null }, size, () =>
+    paintedBust(resolvedLook, accessory, size),
+  );
 }
 
 /** Gabriel's dialog/coach portrait; pose file → idle file → painted SVG. */

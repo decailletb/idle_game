@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Idle Silicon Valley — bright cartoon theme ("sunny valley")
+   Idle Silicon Valley — soft 3D theme ("sunny valley")
    Design system: docs/design-system.md
    ------------------------------------------------------------------------- */
 
@@ -12,26 +12,32 @@
 }
 
 :root {
-  --sky-hi: #6ec6f5;
-  --sky-lo: #cdefff;
-  --surface: #fff8ec;
-  --surface-2: #f6ecd9;
-  --ink: #2d2440;
-  --ink-90: rgba(45, 36, 64, 0.9);
-  --ink-soft: rgba(45, 36, 64, 0.55);
-  --ink-faint: rgba(45, 36, 64, 0.18);
+  --sky-hi: #9fd0ef;
+  --sky-lo: #eef4f7;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-2: #eef2f6;
+  --ink: #222a3a;
+  --ink-soft: rgba(34, 42, 58, 0.62);
+  --ink-faint: rgba(34, 42, 58, 0.12);
+  --line: rgba(34, 42, 58, 0.08);
+  --rim: rgba(255, 255, 255, 0.9);
   --primary: #ff8a2a;
-  --primary-deep: #e06a00;
-  --blue: #38b6ff;
-  --blue-deep: #0e87cf;
-  --green: #2fbf6b;
-  --green-deep: #1f9d55;
-  --red: #ff5d55;
-  --red-deep: #c2362f;
-  --gold: #ffc93c;
-  --radius: 16px;
-  --shadow-card: 0 4px 0 var(--ink-faint);
-  --tabbar-h: 66px;
+  --primary-deep: #c95a00;
+  --blue: #2f9df0;
+  --blue-deep: #0b72c0;
+  --green: #27b765;
+  --green-deep: #14804a;
+  --red: #f4564e;
+  --red-deep: #b92f28;
+  --gold: #ffc23c;
+  --radius: 20px;
+  /* one soft key light from the top left, like the 3D scenes */
+  --lift-1: 0 1px 2px rgba(28, 40, 62, 0.1), 0 3px 8px rgba(28, 40, 62, 0.1);
+  --lift-2: 0 2px 4px rgba(28, 40, 62, 0.07), 0 10px 26px rgba(28, 40, 62, 0.13);
+  --lift-3: 0 18px 50px rgba(20, 28, 48, 0.32);
+  --gloss: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -2px 4px rgba(28, 40, 62, 0.07);
+  --shadow-card: var(--lift-2), inset 0 1px 0 #fff;
+  --tabbar-h: 68px;
 }
 
 * {
@@ -47,10 +53,10 @@ body {
 }
 
 body {
-  font-family: 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif;
+  font-family: 'Emoji 3D', 'Baloo 2', system-ui, sans-serif;
   background:
-    radial-gradient(520px 320px at 82% -60px, rgba(255, 244, 179, 0.75), transparent 70%),
-    linear-gradient(180deg, var(--sky-hi) 0%, #9adbf8 45%, var(--sky-lo) 100%);
+    radial-gradient(560px 380px at 84% -80px, rgba(255, 238, 196, 0.95), transparent 70%),
+    linear-gradient(180deg, var(--sky-hi) 0%, #cfe6f4 34%, var(--sky-lo) 70%);
   background-attachment: fixed;
   color: var(--ink);
   overscroll-behavior: none;
@@ -115,8 +121,8 @@ body {
   border-radius: 999px;
   background: #dff7e8;
   color: var(--green-deep);
-  border: 2px solid var(--ink);
-  box-shadow: 0 2px 0 var(--ink-faint);
+  border: 1px solid var(--rim);
+  box-shadow: var(--lift-1), var(--gloss);
 }
 
 .badge-boost {
@@ -128,11 +134,11 @@ body {
 @keyframes boost-pulse {
   0%,
   100% {
-    box-shadow: 0 2px 0 var(--ink-faint);
+    box-shadow: var(--lift-1), var(--gloss);
   }
   50% {
     box-shadow:
-      0 2px 0 var(--ink-faint),
+      var(--lift-1),
       0 0 14px rgba(167, 139, 250, 0.8);
   }
 }
@@ -151,10 +157,10 @@ body {
 .money-coin {
   align-self: center;
   display: block;
-  filter: drop-shadow(0 2px 0 rgba(45, 36, 64, 0.2));
+  filter: drop-shadow(0 3px 5px rgba(28, 40, 62, 0.28));
 }
 
-.money-coin svg {
+.money-coin .icon {
   display: block;
 }
 
@@ -165,7 +171,7 @@ body {
   color: var(--ink);
   text-shadow:
     0 2px 0 rgba(255, 255, 255, 0.55),
-    0 4px 10px rgba(45, 36, 64, 0.15);
+    0 4px 10px rgba(34, 42, 58, 0.15);
   font-variant-numeric: tabular-nums;
 }
 
@@ -180,7 +186,7 @@ body {
 
 .card {
   background: var(--surface);
-  border: 2px solid var(--ink-90);
+  border: 1px solid var(--rim);
   border-radius: var(--radius);
   padding: 14px;
   box-shadow: var(--shadow-card);
@@ -209,17 +215,17 @@ body {
   display: grid;
   place-items: center;
   background: var(--surface-2);
-  border: 2px solid var(--ink-faint);
+  border: 1px solid var(--line);
   border-radius: 12px;
   flex-shrink: 0;
 }
 
-.card-emoji svg,
-.hero-emoji svg {
+.card-emoji .icon,
+.hero-emoji .icon {
   display: block;
 }
 
-.locked-art svg {
+.locked-art .icon {
   filter: grayscale(0.85);
   opacity: 0.6;
 }
@@ -271,7 +277,7 @@ body {
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(160deg, #fffdf5 0%, #e8f6ff 100%);
+  background: linear-gradient(165deg, #ffffff 0%, #e8f2fb 100%);
 }
 
 .hero-head {
@@ -328,11 +334,18 @@ body {
 }
 
 /* Inline icons inside buttons, badges and labels sit on the text baseline. */
-.btn .icon,
-.badge .icon,
-.company .icon,
-.card-title .icon {
-  vertical-align: -0.22em;
+/* A pictogram of the Emoji 3D font in a fixed box. */
+.icon {
+  display: inline-block;
+  width: var(--s);
+  height: var(--s);
+  font: 400 calc(var(--s) * 0.86) / var(--s) 'Emoji 3D', sans-serif;
+  text-align: center;
+  text-indent: calc(var(--s) * -0.035);
+  text-shadow: none;
+  white-space: nowrap;
+  vertical-align: -0.12em;
+  flex-shrink: 0;
 }
 
 .badge-boost {
@@ -352,11 +365,11 @@ body {
 .progress {
   position: relative;
   height: 28px;
-  background: rgba(45, 36, 64, 0.12);
+  background: #dbe2ea;
   border-radius: 999px;
   overflow: hidden;
-  border: 2px solid var(--ink-90);
-  box-shadow: inset 0 2px 3px rgba(45, 36, 64, 0.2);
+  border: 1px solid var(--rim);
+  box-shadow: inset 0 2px 5px rgba(28, 40, 62, 0.22), 0 1px 0 #fff;
 }
 
 .progress-fill {
@@ -422,15 +435,15 @@ body {
 /* --- Buttons ------------------------------------------------------------- */
 
 .btn {
-  border: 2px solid var(--ink-90);
-  background: linear-gradient(180deg, #fffdf5, #f7ecd6);
+  border: 1px solid var(--rim);
+  background: linear-gradient(180deg, #ffffff, #e9eef4);
   color: var(--ink);
   font-weight: 800;
   font-size: 0.84rem;
   padding: 9px 14px;
   border-radius: 12px;
   cursor: pointer;
-  box-shadow: 0 3px 0 rgba(45, 36, 64, 0.55);
+  box-shadow: var(--lift-1), var(--gloss);
   transition:
     transform 0.06s,
     box-shadow 0.06s,
@@ -440,42 +453,42 @@ body {
 }
 
 .btn:active:not([disabled]) {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 rgba(45, 36, 64, 0.55);
+  transform: scale(0.97);
+  box-shadow: inset 0 3px 7px rgba(28, 40, 62, 0.3);
 }
 
 .btn[disabled] {
   opacity: 0.45;
   cursor: not-allowed;
-  box-shadow: 0 2px 0 var(--ink-faint);
+  box-shadow: var(--lift-1), var(--gloss);
 }
 
 .btn-primary {
   background: linear-gradient(180deg, #ffb35c 0%, var(--primary) 60%, #f57200 100%);
   color: #fff;
-  text-shadow: 0 1px 0 rgba(45, 36, 64, 0.35);
-  box-shadow: 0 3px 0 var(--primary-deep);
+  text-shadow: 0 1px 0 rgba(34, 42, 58, 0.35);
+  box-shadow: 0 5px 14px rgba(224, 106, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 6px rgba(178, 72, 0, 0.35);
 }
 
 .btn-primary:active:not([disabled]) {
-  box-shadow: 0 0 0 var(--primary-deep);
+  box-shadow: inset 0 3px 7px rgba(28, 40, 62, 0.3);
 }
 
 .btn-danger {
   color: #fff;
-  text-shadow: 0 1px 0 rgba(45, 36, 64, 0.35);
+  text-shadow: 0 1px 0 rgba(34, 42, 58, 0.35);
   background: linear-gradient(180deg, #ff7a70, var(--red) 60%, #e2453c);
-  box-shadow: 0 3px 0 var(--red-deep);
+  box-shadow: 0 5px 14px rgba(194, 54, 47, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -3px 6px rgba(140, 24, 20, 0.35);
 }
 
 .btn-danger:active:not([disabled]) {
-  box-shadow: 0 0 0 var(--red-deep);
+  box-shadow: inset 0 3px 7px rgba(28, 40, 62, 0.3);
 }
 
 .btn-ghost {
   background: rgba(255, 255, 255, 0.55);
-  border-color: var(--ink-soft);
-  box-shadow: 0 2px 0 var(--ink-faint);
+  border-color: var(--rim);
+  box-shadow: var(--lift-1), var(--gloss);
 }
 
 .btn-small {
@@ -504,7 +517,7 @@ button.project-card {
 .project-card.active-project {
   border-color: var(--blue-deep);
   background: linear-gradient(160deg, #eaf7ff, #d8f0ff);
-  box-shadow: 0 4px 0 rgba(14, 135, 207, 0.4);
+  box-shadow: 0 0 0 2px rgba(47, 157, 240, 0.55), 0 10px 26px rgba(14, 114, 192, 0.22);
 }
 
 .active-tag {
@@ -516,7 +529,7 @@ button.project-card {
   letter-spacing: 0.1em;
   color: #fff;
   background: var(--blue);
-  border: 1.5px solid var(--ink-90);
+  border: 1px solid var(--rim);
   border-radius: 999px;
   padding: 2px 8px;
 }
@@ -564,7 +577,7 @@ button.project-card {
   padding: 12px;
   pointer-events: auto;
   animation: coach-in 0.25s ease-out;
-  box-shadow: 0 6px 0 rgba(45, 36, 64, 0.22);
+  box-shadow: var(--lift-3);
   max-width: 560px;
   margin: 0 auto;
 }
@@ -626,7 +639,7 @@ button.project-card {
 .coach-input {
   flex: 1;
   min-width: 0;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--rim);
   border-radius: 10px;
   padding: 8px 10px;
   font: inherit;
@@ -671,28 +684,6 @@ button.project-card {
   line-height: 1.45;
 }
 
-.gabriel-float {
-  animation: gabriel-float 3.2s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.gabriel-halo {
-  animation: gabriel-halo 3.2s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@keyframes gabriel-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2.5px); }
-}
-
-@keyframes gabriel-halo {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-1.5px) rotate(2deg); }
-}
-
 .settings-label {
   font-weight: 700;
   color: var(--ink-soft);
@@ -700,7 +691,7 @@ button.project-card {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gabriel-float, .gabriel-halo, .tab-btn.tab-attention { animation: none; }
+  .tab-btn.tab-attention { animation: none; }
 }
 
 /* --- Missions & VsCoin --------------------------------------------------- */
@@ -709,7 +700,7 @@ button.project-card {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--rim);
   border-radius: 999px;
   background: linear-gradient(180deg, #d9f6ff, #aee9fb);
   color: var(--ink);
@@ -723,7 +714,7 @@ button.project-card {
 .mission-card .progress.mini { margin-top: 8px; }
 
 .mission-card.mission-done {
-  background: linear-gradient(160deg, #fff8ec, #eafaf0);
+  background: linear-gradient(160deg, #ffffff, #eafaf0);
   border-color: var(--green);
 }
 
@@ -752,24 +743,6 @@ button.project-card {
 
 /* --- Map / company sites -------------------------------------------------- */
 
-button.site-card {
-  width: 100%;
-  text-align: left;
-  color: inherit;
-  font-family: inherit;
-  cursor: pointer;
-  position: relative;
-}
-
-.site-card.active-site {
-  border-color: var(--blue-deep);
-  background: linear-gradient(160deg, #eaf7ff, #d8f0ff);
-}
-
-.site-card.locked {
-  opacity: 0.85;
-}
-
 .negative {
   color: var(--red-deep);
 }
@@ -782,112 +755,12 @@ button.site-card {
   gap: 10px;
 }
 
-.city-map {
-  width: 100%;
-  height: auto;
-  display: block;
-  border: 2px solid var(--ink-90);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-  background: var(--surface-2);
-}
-
-.city-map text {
-  user-select: none;
-}
-
-.map-site {
-  cursor: pointer;
-}
-
-.map-site:active {
-  opacity: 0.8;
-}
-
-@media (hover: hover) {
-  .map-site:hover {
-    filter: brightness(1.07);
-  }
-}
-
-.map-cloud {
-  animation: cloud-drift 11s ease-in-out infinite alternate;
-}
-
-.map-cloud-2 {
-  animation-duration: 16s;
-  animation-delay: -4s;
-}
-
-.map-cloud-3 {
-  animation-duration: 21s;
-  animation-delay: -9s;
-}
-
-@keyframes cloud-drift {
-  from {
-    transform: translateX(-12px);
-  }
-  to {
-    transform: translateX(16px);
-  }
-}
-
-.map-car-a {
-  animation: car-cross-a 15s linear infinite;
-}
-
-.map-car-b {
-  animation: car-cross-b 19s linear infinite;
-}
-
-@keyframes car-cross-a {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(450px);
-  }
-}
-
-@keyframes car-cross-b {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-450px);
-  }
-}
-
-.map-active-flag {
-  animation: flag-bob 1.6s ease-in-out infinite;
-}
-
-@keyframes flag-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .map-cloud,
-  .map-car-a,
-  .map-car-b,
-  .map-active-flag {
-    animation: none;
-  }
-}
-
 /* --- Bottom sheet ---------------------------------------------------------- */
 
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(45, 36, 64, 0.45);
+  background: rgba(34, 42, 58, 0.45);
   z-index: 88;
   animation: fade-in 0.18s ease-out;
 }
@@ -908,13 +781,13 @@ button.site-card {
   bottom: 0;
   width: 100%;
   max-width: 680px;
-  background: var(--surface);
-  border: 2px solid var(--ink-90);
+  background: #f4f7fa;
+  border: 1px solid var(--rim);
   border-bottom: none;
   border-radius: 22px 22px 0 0;
   z-index: 89;
   padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
-  box-shadow: 0 -8px 30px rgba(45, 36, 64, 0.35);
+  box-shadow: 0 -8px 30px rgba(34, 42, 58, 0.35);
   animation: sheet-up 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
@@ -931,7 +804,7 @@ button.site-card {
   width: 44px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(45, 36, 64, 0.25);
+  background: rgba(34, 42, 58, 0.25);
   margin: 2px auto 10px;
 }
 
@@ -965,7 +838,7 @@ button.site-card {
   grid-template-columns: 1fr 1fr;
   gap: 6px 12px;
   background: var(--surface-2);
-  border: 2px solid var(--ink-faint);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 12px;
@@ -1006,16 +879,13 @@ button.site-card {
   border-radius: 999px;
   background: #efe4ff;
   color: #6d28d9;
-  border: 1.5px solid var(--ink-90);
+  border: 1px solid var(--rim);
   text-transform: uppercase;
 }
 
-/* Specialization accents follow the Okabe-Ito colorblind-safe palette
-   (vermillion / blue / bluish-green / orange, darkened for contrast).
-   Hue is never the only channel — every badge also carries its text. */
 .spec-Frontend {
   background: #ffe0cd;
-  color: #b34b00;
+  color: #a84600;
 }
 
 .spec-Backend {
@@ -1025,12 +895,12 @@ button.site-card {
 
 .spec-DevOps {
   background: #d2f3e8;
-  color: #007a59;
+  color: #00704f;
 }
 
 .spec-DataScience {
   background: #ffeeca;
-  color: #8f6400;
+  color: #855c00;
 }
 
 .lvl {
@@ -1053,7 +923,7 @@ button.site-card {
 
 .warning-banner {
   background: #fff0d2;
-  border: 2px solid var(--ink-90);
+  border: 1px solid var(--rim);
   color: #9a6400;
   padding: 10px 14px;
   border-radius: 12px;
@@ -1109,9 +979,11 @@ button.site-card {
   padding: 4px 6px env(safe-area-inset-bottom);
   display: flex;
   gap: 2px;
-  background: var(--surface);
-  border-top: 2px solid var(--ink-90);
-  box-shadow: 0 -4px 18px rgba(45, 36, 64, 0.18);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  border-top: 1px solid var(--rim);
+  box-shadow: 0 -4px 18px rgba(34, 42, 58, 0.18);
   z-index: 40;
 }
 
@@ -1140,23 +1012,25 @@ button.site-card {
   display: block;
   height: 24px;
   transition: transform 0.15s;
-  filter: saturate(0.35) opacity(0.75);
+  opacity: 0.72;
+  filter: saturate(0.7);
 }
 
-.tab-icon svg {
+.tab-icon .icon {
   display: block;
 }
 
 .tab-btn.active {
   color: var(--ink);
-  background: #d8f0ff;
-  border-color: var(--ink-90);
-  box-shadow: 0 2px 0 var(--ink-faint);
+  background: linear-gradient(180deg, #ffffff, #dcebf8);
+  border-color: transparent;
+  box-shadow: var(--lift-1), var(--gloss);
 }
 
 .tab-btn.active .tab-icon {
   transform: translateY(-2px) scale(1.15);
-  filter: none;
+  opacity: 0.72;
+  filter: saturate(0.7);
 }
 
 /* Unclaimed-mission badge dot on the Missions tab. */
@@ -1173,7 +1047,7 @@ button.site-card {
   height: 9px;
   border-radius: 50%;
   background: #ff5252;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--rim);
   animation: badge-pop 0.25s ease-out;
 }
 
@@ -1214,12 +1088,12 @@ button.site-card {
 .toast {
   background: var(--ink);
   border: 2px solid rgba(255, 255, 255, 0.25);
-  color: var(--surface);
+  color: #fff;
   padding: 9px 18px;
   border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 800;
-  box-shadow: 0 8px 24px rgba(45, 36, 64, 0.35);
+  box-shadow: 0 8px 24px rgba(34, 42, 58, 0.35);
   animation: toast-in 0.2s ease-out;
   transition: opacity 0.4s;
 }
@@ -1250,7 +1124,7 @@ button.site-card {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(45, 36, 64, 0.5);
+  background: rgba(34, 42, 58, 0.5);
   z-index: 90;
   display: grid;
   place-items: center;
@@ -1266,6 +1140,8 @@ button.site-card {
   flex-direction: column;
   gap: 14px;
   padding: 24px;
+  background: #fbfcfe;
+  box-shadow: var(--lift-3);
 }
 
 .modal-earnings {
@@ -1278,77 +1154,25 @@ button.site-card {
 /* --- Personas & office floor --------------------------------------------- */
 
 .persona-slot {
+  width: 56px;
+  height: 56px;
   background: none;
   border: none;
   padding: 0;
 }
 
-.persona-avatar {
-  display: block;
-  border-radius: 12px;
-}
-
-/* Painted character portraits (raster card or SVG placeholder) — the one
-   deliberately non-cartoon visual family (see docs/design-system.md). */
+/* Character portraits: live 3D shots, pre-rendered cards, SVG fallback. */
 .portrait-img,
 .portrait-svg {
   display: block;
   border-radius: 12px;
-  border: 2px solid rgba(45, 36, 64, 0.9);
-  box-shadow: 0 2px 0 rgba(45, 36, 64, 0.18);
-  background: #241c36;
+  border: 1px solid var(--rim);
+  box-shadow: var(--lift-1);
+  background: radial-gradient(circle at 38% 30%, #f4f8fc, #b9cbdd 95%);
 }
 
 .portrait-img {
   object-fit: cover;
-}
-
-.office-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 10px;
-  padding: 12px 10px 14px;
-  background: var(--floor-surface, #e8e2d4);
-}
-
-.desk-tile {
-  position: relative;
-  border: 1.5px solid var(--tile-border, rgba(45, 36, 64, 0.25));
-  border-radius: 12px;
-  background: var(--tile-bg, rgba(255, 255, 255, 0.5));
-  padding: 8px 6px 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  color: var(--tile-text, var(--ink));
-  font-family: inherit;
-  cursor: pointer;
-  transition: transform 0.08s;
-}
-
-.desk-tile.empty {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.desk-tile.occupied:active {
-  transform: scale(0.95);
-}
-
-.desk-tile.free {
-  opacity: 0.4;
-  cursor: default;
-  border-style: dashed;
-  justify-content: center;
-  min-height: 96px;
-}
-
-.free-slot {
-  font-size: 1.6rem;
-  color: currentColor;
-  opacity: 0.7;
-  line-height: 1;
 }
 
 /* --- Building & floors (dollhouse cutaway) --------------------------------- */
@@ -1361,47 +1185,6 @@ button.site-card {
   overflow: hidden;
 }
 
-/* Decor bands: roof / per-floor wall / lobby. Items are standalone SVGs laid
-   out on the "ground" of the band; backgrounds come from the wallpaper vars. */
-.roof-band,
-.floor-wall,
-.lobby-band {
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-end;
-  overflow: hidden;
-  padding: 0 8px;
-}
-
-.roof-band {
-  height: 44px;
-  background: var(--roof-bg, #d7dee9);
-  border-bottom: 2.5px solid var(--sep-color, var(--ink-90));
-}
-
-.floor-wall {
-  position: relative;
-  height: 64px;
-  background: var(--wall-bg, #dfe7f2);
-}
-
-.floor-wall > svg,
-.roof-band > svg,
-.lobby-band > svg {
-  flex-shrink: 1;
-  min-width: 0;
-}
-
-.lobby-band {
-  height: 56px;
-  background: var(--lobby-bg, #dfe7f2);
-  border-top: 2.5px solid var(--sep-color, var(--ink-90));
-}
-
-.floor-block + .floor-block {
-  border-top: 2.5px solid var(--sep-color, var(--ink-90));
-}
-
 .floor-label {
   position: absolute;
   top: 4px;
@@ -1411,76 +1194,16 @@ button.site-card {
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--wall-text, var(--ink));
-  opacity: 0.92;
-  padding: 1px 6px;
+  color: var(--ink);
+  padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(45, 36, 64, 0.18);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: var(--lift-1);
   pointer-events: none;
 }
 
-/* Wallpaper decor micro-animations (classes set by officeScene.ts). */
-.os-anim-bob {
-  animation: os-bob 2.6s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center bottom;
-}
-
-@keyframes os-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-2.5px);
-  }
-}
-
-.os-anim-twinkle {
-  animation: os-twinkle 1.8s ease-in-out infinite alternate;
-}
-
-@keyframes os-twinkle {
-  from {
-    opacity: 0.45;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.os-anim-neon {
-  animation: os-neon 3.4s linear infinite;
-}
-
-@keyframes os-neon {
-  0%,
-  6.5%,
-  9%,
-  100% {
-    opacity: 1;
-  }
-  7%,
-  8.5% {
-    opacity: 0.35;
-  }
-  62% {
-    opacity: 1;
-  }
-  63.5% {
-    opacity: 0.5;
-  }
-  65% {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .os-anim-bob,
-  .os-anim-twinkle,
-  .os-anim-neon {
-    animation: none;
-  }
+  
   /* OS preference also stills the ambient scene art (cars, flags, personas). */
   #tab-content :is(svg, svg *) {
     animation-play-state: paused !important;
@@ -1491,13 +1214,7 @@ button.site-card {
    being hidden (battery). Scoped to the tab content's scene art + bobbing
    DOM sprites so entrance animations (toasts, sheets) keep working. */
 body.anim-off #tab-content :is(svg, svg *),
-body.anim-off .os-anim-bob,
-body.anim-off .os-anim-twinkle,
-body.anim-off .os-anim-neon,
-body.scene-paused #tab-content :is(svg, svg *),
-body.scene-paused .os-anim-bob,
-body.scene-paused .os-anim-twinkle,
-body.scene-paused .os-anim-neon {
+body.scene-paused #tab-content :is(svg, svg *){
   animation-play-state: paused !important;
 }
 
@@ -1627,7 +1344,7 @@ body.scene-paused .os-anim-neon {
   letter-spacing: 0.03em;
   padding: 1px 7px;
   border-radius: 999px;
-  border: 1.5px solid var(--ink-90);
+  border: 1px solid var(--rim);
   white-space: nowrap;
 }
 
@@ -1663,7 +1380,7 @@ body.scene-paused .os-anim-neon {
   width: 46px;
   height: 46px;
   border-radius: 10px;
-  border: 2px solid var(--ink-90);
+  border: 1px solid var(--rim);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1682,11 +1399,6 @@ body.scene-paused .os-anim-neon {
   gap: 6px;
 }
 
-.persona-desk {
-  width: 84px;
-  height: 74px;
-}
-
 .desk-name {
   font-size: 0.68rem;
   font-weight: 700;
@@ -1698,58 +1410,8 @@ body.scene-paused .os-anim-neon {
 
 .desk-info {
   font-size: 0.6rem;
-  color: var(--tile-text, var(--ink));
+  color: var(--ink);
   opacity: 0.65;
-}
-
-/* typing animations */
-.persona-sit-head {
-  animation: head-bob 1.1s ease-in-out infinite;
-  transform-origin: 20px 22px;
-}
-
-.persona-sit-arms {
-  animation: typing 0.34s ease-in-out infinite alternate;
-}
-
-.persona-screen {
-  fill: #38bdf8;
-  animation: screen-glow 2.3s ease-in-out infinite;
-}
-
-@keyframes head-bob {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(-3deg) translateY(0.6px);
-  }
-}
-
-@keyframes typing {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(1.6px);
-  }
-}
-
-@keyframes screen-glow {
-  0%,
-  100% {
-    fill: #38bdf8;
-    opacity: 0.85;
-  }
-  40% {
-    fill: #22d3ee;
-    opacity: 1;
-  }
-  70% {
-    fill: #818cf8;
-    opacity: 0.9;
-  }
 }
 
 .stand-row {
@@ -1772,26 +1434,6 @@ body.scene-paused .os-anim-neon {
   gap: 2px;
 }
 
-.persona-stand {
-  width: 40px;
-  height: 70px;
-}
-
-.persona-sway {
-  animation: sway 2.6s ease-in-out infinite;
-  transform-origin: 16px 48px;
-}
-
-@keyframes sway {
-  0%,
-  100% {
-    transform: rotate(-2.5deg);
-  }
-  50% {
-    transform: rotate(2.5deg);
-  }
-}
-
 .speech-bubble {
   position: absolute;
   top: -14px;
@@ -1803,10 +1445,10 @@ body.scene-paused .os-anim-neon {
   font-weight: 800;
   padding: 5px 9px;
   border-radius: 10px;
-  border: 1.5px solid var(--ink-90);
+  border: 1px solid var(--rim);
   white-space: nowrap;
   z-index: 10;
-  box-shadow: 0 4px 14px rgba(45, 36, 64, 0.35);
+  box-shadow: 0 4px 14px rgba(34, 42, 58, 0.35);
   animation: bubble-in 0.18s ease-out;
   pointer-events: none;
 }
@@ -1890,107 +1532,13 @@ body.scene-paused .os-anim-neon {
   }
 }
 
-/* ==========================================================================
-   APPENDED BLOCK — persona life details + founder office (owned by the
-   persona.ts task; do not merge into sections above)
-   ========================================================================== */
-
-/* Periodic eyelid blink on open-eyed personas: long pause, quick shut.
-   Phase is staggered per person via an inline hash-driven animation-delay. */
-.persona-blink {
-  animation: persona-blink 4.6s linear infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@keyframes persona-blink {
-  0%,
-  90.5%,
-  94.5%,
-  100% {
-    transform: scaleY(1);
-  }
-  92%,
-  93% {
-    transform: scaleY(0.12);
-  }
-}
-
-/* Very subtle idle bob for seated personas (nested inside .persona-sit-head
-   so it composes with the existing typing head tilt). */
-.persona-bob {
-  animation: persona-bob 3.4s ease-in-out infinite;
-}
-
-@keyframes persona-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(0.8px);
-  }
-}
-
-/* Founder office scene (persona.ts founderOffice) */
-.founder-office {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Stage-3 halo-drone gently floats near the round window. */
-.fo-drone {
-  animation: fo-drone-float 5s ease-in-out infinite;
-}
-
-@keyframes fo-drone-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-/* Stage-3 AGI core: soft opacity pulse (cheap — no filters, no layout). */
-.fo-core {
-  animation: fo-core-pulse 2.8s ease-in-out infinite;
-}
-
-@keyframes fo-core-pulse {
-  0%,
-  100% {
-    opacity: 0.82;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .persona-blink,
-  .persona-bob,
-  .fo-drone,
-  .fo-core {
-    animation: none;
-  }
-}
-
 /* --- Founder card & avatar customizer (Stats tab) ------------------------ */
 
 .founder-card .founder-scene {
-  border: 2px solid var(--ink-faint);
+  border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
   background: var(--surface-2);
-}
-
-.founder-scene svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 .founder-bar {
@@ -2068,9 +1616,9 @@ body.scene-paused .os-anim-neon {
   text-align: left;
   color: var(--ink);
   background: #fff7d6;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--rim);
   border-radius: 999px;
-  box-shadow: 0 2px 0 var(--ink-faint);
+  box-shadow: var(--lift-1), var(--gloss);
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2079,7 +1627,7 @@ body.scene-paused .os-anim-neon {
 
 .goal-chip:active {
   transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--ink-faint);
+  box-shadow: var(--lift-1), var(--gloss);
 }
 
 .goal-chip-save {
@@ -2113,20 +1661,6 @@ body.scene-paused .os-anim-neon {
   z-index: 3;
   padding: 2px 8px;
   font-size: 0.62rem;
-}
-
-.floor-block.staff-room .floor-wall {
-  height: 44px;
-  background: linear-gradient(180deg, rgba(255, 214, 130, 0.5), rgba(255, 178, 82, 0.35)),
-    var(--wall-bg, #dfe7f2);
-}
-
-.building.floor-zoom .office-grid {
-  min-height: 132px;
-}
-
-.building.floor-zoom .floor-wall {
-  height: 76px;
 }
 
 .company-card {
@@ -2184,11 +1718,7 @@ input.music-volume {
 }
 
 /* Office pet wandering the lobby. */
-.office-pet {
-  font-size: 22px;
-  align-self: flex-end;
-  margin: 0 10px 2px;
-}
+
 
 /* Builder availability chip. */
 .badge.badge-builders {
@@ -2199,4 +1729,33 @@ input.music-volume {
 .badge.badge-builders.all-busy {
   background: rgba(239, 68, 68, 0.16);
   border-color: rgba(220, 38, 38, 0.45);
+}
+
+/* --- Layout breathing room ------------------------------------------------ */
+
+.hud-row {
+  flex-wrap: wrap;
+}
+
+.hud-row > :last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.company {
+  white-space: nowrap;
+}
+
+#office-floor,
+#office-shop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sheet .card + .card,
+.sheet .card + .btn,
+.sheet .section-head + .card {
+  margin-top: 10px;
 }

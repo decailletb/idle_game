@@ -1,4 +1,6 @@
 import './style.css';
+import './ui/emoji3d.css';
+import './ui/scene.css';
 import { registerSW } from 'virtual:pwa-register';
 import { BETA_FORCE_REFRESH } from './game/data';
 import { activeCompany, grantBoost, tick, timeSkip } from './game/engine';
@@ -17,6 +19,7 @@ import { loadGame, saveGame } from './game/save';
 import type { GameState } from './game/types';
 import { lookup, resolveLang, setCurrentLang, t } from './i18n';
 import { Fx } from './ui/fx';
+import { installScenes } from './ui/scene3d';
 import { UI } from './ui/ui';
 
 const root = document.getElementById('app')!;
@@ -25,6 +28,8 @@ const fxCanvas = document.getElementById('fx-canvas') as HTMLCanvasElement;
 const { state: loaded, offlineSec, offlineEarnings, offlineReport, betaReset } = loadGame();
 let state: GameState = loaded;
 setCurrentLang(resolveLang(state.settings.language, navigator.language));
+
+installScenes();
 
 const fx = new Fx(fxCanvas);
 fx.soundEnabled = state.settings.sound;

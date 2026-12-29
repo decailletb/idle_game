@@ -24,18 +24,40 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // three.js: a lazy chunk, fetched after the first paint
+    chunkSizeWarningLimit: 900,
   },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
+      workbox: {
+        // The shell, the character kit and the pictogram font work offline from
+        // the first visit. Scene plates (~25 MB for all countries and decors)
+        // are kept as the player discovers them.
+        globPatterns: ['**/*.{js,css,html,svg,woff2,glb}'],
+        maximumFileSizeToCacheInBytes: 4_000_000,
+        runtimeCaching: [
+          {
+            // content-hashed: never stale
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/assets\/.*\.webp$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'plates', expiration: { maxEntries: 260 } },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/portraits/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'portraits' },
+          },
+        ],
+      },
       manifest: {
         name: 'Idle Silicon Valley',
         short_name: 'IdleSV',
         description:
           'Build the greatest tech company: hire workers, ship projects, earn billions — even while you are away.',
-        theme_color: '#6ec6f5',
-        background_color: '#cdefff',
+        theme_color: '#9fd0ef',
+        background_color: '#e4f0f8',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '.',

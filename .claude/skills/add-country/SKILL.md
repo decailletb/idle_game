@@ -20,10 +20,10 @@ story, cosmetics, avatar). Countries are pure data + one map theme.
    - economy modifiers if any (keep 1.0 unless designed in docs/balance.md).
 3. **engine.ts** — nothing: `createCountry()` and all per-country logic are
    generic over `COUNTRIES`.
-4. **Map theme (`src/ui/cityMap.ts`)** — add a `CountryTheme` entry:
-   palette, skyline silhouette, 2–3 signature landmarks, terrain/vegetation,
-   street style. Follow the **art-svg** skill (no filters, deterministic).
-   Delegate to the `art-skinner` agent when possible.
+4. **Map plates (`art/blender/`)** — add the country's palette, terrain, houses
+   and landmarks (`city.py` `compose`, `landmarks.py`), then render the three
+   themes: `python art/blender/city.py plates <id> <daylight|dusk|satellite> <outdir>`.
+   They land in `src/assets/city/`. Boats and coast limits: `src/ui/three/traffic.ts`.
 5. **i18n** — `country.<id>.name` in EN + FR (add-translation skill).
    Company parody names stay untranslated (proper nouns).
 6. **Tests** — extend `tests/countries.test.ts`:

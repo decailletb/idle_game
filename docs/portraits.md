@@ -15,6 +15,12 @@ which files exist and uses them on the next redraw. Files added to the repo
 are picked up by the normal GitHub Pages build (and precached by the PWA
 service worker).
 
+> **Since the 3D rework**: employees and the customised player are photographed
+> live from the character kit (`src/ui/three/portraits3d.ts`), then cached. The 16
+> player cards and Gabriel are Blender renders (`art/blender/icons.py`). A raster
+> file dropped in `public/portraits/` still takes priority; the painted SVG is
+> only the fallback without WebGL.
+
 ## File spec (all images)
 
 | Property | Value |

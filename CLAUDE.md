@@ -1,6 +1,6 @@
 # Idle Silicon Valley — agent notes
 
-Idle game as a TypeScript PWA (Vite, no frameworks). Deployed to GitHub Pages via `.github/workflows/deploy.yml` on push to `master`.
+Idle game as a TypeScript PWA (Vite, no frameworks; three.js for the scenes). Deployed to GitHub Pages via `.github/workflows/deploy.yml` on push to `master`.
 
 ## Commands
 
@@ -18,7 +18,7 @@ Idle game as a TypeScript PWA (Vite, no frameworks). Deployed to GitHub Pages vi
 - Balance values (costs, rates, growth factors) live only in `src/game/data.ts`.
 - All user-facing text goes through i18n (`src/i18n/`, EN + FR, compile-checked complete). `src/game/**` stays language-agnostic (ids only). Use the **add-translation** skill.
 - Story beats and missions trigger only on durable state (counters, ownership) — never transient flags, or offline simulation skips them. VsCoin moves only through `grantVsCoin`/`spendVsCoin`. Use the **add-story-beat** / **add-mission** skills.
-- SVG art has strict conventions (deterministic personas, portrait exception, no filters). Read the **art-svg** skill before touching any art builder in `src/ui/`.
+- Art is 3D: Blender plates and character kit (`art/`), three.js scenes (`src/ui/three/`), pictogram font. Read the **art-svg** skill before touching any of it; never hand-edit generated files in `src/assets/`.
 
 ## Orientation
 

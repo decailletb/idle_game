@@ -16,7 +16,7 @@
  * prefixed `gpt-${pose}-` so two poses can coexist in the DOM. Memoised.
  */
 
-import type { GabrielPose } from './gabriel';
+export type GabrielPose = 'idle' | 'point' | 'cheer' | 'think';
 
 const INK = '#2d2440';
 const GOLD = '#ffc93c';

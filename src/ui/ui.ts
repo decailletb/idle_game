@@ -209,18 +209,27 @@ import { lookup, resolveLang, setCurrentLang, t } from '../i18n';
 import type { StringKey } from '../i18n';
 import { placeCoach } from './coachPlacement';
 import type { Fx } from './fx';
-import { type GabrielPose } from './gabriel';
+import type { GabrielPose } from './gabrielPortrait';
 import {
   employeePortrait,
   gabrielDialogPortrait,
   initPortraits,
   playerPortrait,
 } from './portraits';
-import { cityMapSvg, type SiteView } from './cityMap';
-import { icon, type IconName } from './icons';
-import { constructionDecor, lobbyDecor, officeWallVars, roofDecor, wallDecor } from './officeScene';
-import { projectArt, stationArt, upgradeArt, upgradeProp } from './itemArt';
-import { emptyDeskSvg, founderOffice, personaAtDesk, personaStanding } from './persona';
+import { icon, projectArt, stationArt, upgradeArt, type IconName } from './icons';
+import { greet } from './scene3d';
+import {
+  cityView,
+  floorView,
+  founderView,
+  lobbyStrip,
+  roofStrip,
+  roomPicture,
+  staffStrip,
+  worksStrip,
+  type FloorDesk,
+  type SiteView,
+} from './views3d';
 
 const SPEECH_LINES = [
   'Shipping it! 🚀',
@@ -1059,8 +1068,8 @@ export class UI {
         const building = siteUnderConstruction(country, site.id);
         return {
           id: site.id,
-          status: 'free' as const,
-          label: building ? `🏗️ ${site.name}` : site.name,
+          status: building ? ('works' as const) : ('free' as const),
+          label: site.name,
         };
       }
       return {
@@ -1090,7 +1099,7 @@ export class UI {
         <div class="section-head"><h2>${lookup(`country.${country.id}.name`)}</h2>
           <span class="muted">${t('ui.sitesOwned', { owned: country.companies.length, total: COMPANY_SITES.length })}</span>
         </div>
-        ${cityMapSvg(s.mapThemeId, sites, country.id)}
+        ${cityView(s.mapThemeId, country.id, sites, lookup(`country.${country.id}.name`))}
         ${this.renderWorld()}
         <div class="section-head"><h2>${t('ui.mapStyle')}</h2></div>
         <div class="settings-row">${themes}</div>
@@ -1578,16 +1587,6 @@ export class UI {
       return this.renderOffice();
     }
     const wpId = effectiveWallpaper(s, c);
-    const slots: ({ id: number; defId: string } | null)[] = c.workstations.slice(
-      f * FLOOR_CAPACITY,
-      (f + 1) * FLOOR_CAPACITY,
-    );
-    while (slots.length < FLOOR_CAPACITY) slots.push(null);
-    const tiles = slots.map((st) => this.renderDeskTile(c, st)).join('');
-    const perks = UPGRADES.filter((u) => (c.upgrades[u.id] ?? 0) > 0)
-      .map((u) => upgradeProp(u.id))
-      .join('');
-    const wall = f === 0 && perks ? perks : wallDecor(wpId, f);
     const label = f === 0 ? t('ui.groundFloor') : t('ui.floorN', { floor: f + 1 });
     // Training/promoting employees are unseated by the engine, so their desk
     // shows empty — surface them on the floor itself so their state is
@@ -1614,15 +1613,9 @@ export class UI {
           </button>
         </div>
         <div id="office-floor">
-          <div class="building card floor-zoom" style="${officeWallVars(wpId)}">
-            <div class="floor-block">
-              <div class="floor-wall">
-                <span class="floor-label">${label}</span>
-                ${wall}
-              </div>
-              <div class="office-grid">${tiles}</div>
-              ${busyStrip}
-            </div>
+          <div class="building card floor-zoom">
+            ${this.renderFloorScene(c, f, wpId, true)}
+            ${busyStrip}
           </div>
         </div>
         <div id="office-shop">${this.renderFloorManage(f)}</div>
@@ -1888,36 +1881,45 @@ export class UI {
       ${dismiss}`;
   }
 
-  /** One desk tile: occupied (persona typing), empty desk, or free slot. */
-  private renderDeskTile(
-    c: CompanyState,
-    st: { id: number; defId: string } | null,
-  ): string {
-    if (st === null) {
-      return `
-        <div class="desk-tile free" title="${t('ui.freeSlotTitle')}">
-          <span class="free-slot">＋</span>
-          <span class="desk-name muted">${t('ui.freeSlot')}</span>
-        </div>`;
+  /** One floor as a live 3D room: desks, people, and (ground floor) perks. */
+  private renderFloorScene(c: CompanyState, f: number, wpId: string, zoom: boolean): string {
+    const desks: (FloorDesk | null)[] = [];
+    for (let i = 0; i < FLOOR_CAPACITY; i++) {
+      const st = c.workstations[f * FLOOR_CAPACITY + i];
+      if (!st) {
+        desks.push(null);
+        continue;
+      }
+      const def = stationDefById(st.defId);
+      const worker = c.workers.find((w) => w.stationId === st.id) ?? null;
+      desks.push({
+        defId: def.id,
+        mult: def.multiplier,
+        worker,
+        title: worker
+          ? `${worker.name} — ${tierById(worker.tierId).title} at a ${def.name}`
+          : `${def.name} — ${t('ui.emptyDesk')}`,
+      });
     }
-    const def = stationDefById(st.defId);
-    const worker = c.workers.find((w) => w.stationId === st.id);
-    if (worker) {
-      const tier = tierById(worker.tierId);
-      return `
-        <button class="desk-tile occupied" data-action="poke:${worker.id}"
-                title="${worker.name} — ${tier.title} at a ${def.name}">
-          ${personaAtDesk(`w:${worker.id}:${worker.name}`, worker.specialization, worker.tierId, def.id)}
-          <span class="desk-name">${worker.name.split(' ')[0]}</span>
-          <span class="desk-info">×${def.multiplier}</span>
-        </button>`;
-    }
-    return `
-        <div class="desk-tile empty" title="${def.name} — ${t('ui.emptyDesk')}">
-          ${emptyDeskSvg(def.id)}
-          <span class="desk-name muted">${t('ui.emptyDesk')}</span>
-          <span class="desk-info">×${def.multiplier}</span>
-        </div>`;
+    // Bought upgrades show up as real props on the ground floor ("perks floor").
+    const perks = UPGRADES.filter((u) => (c.upgrades[u.id] ?? 0) > 0).map((u) => u.id);
+    const label = f === 0 ? t('ui.groundFloor') : t('ui.floorN', { floor: f + 1 });
+    return floorView({
+      floor: f,
+      theme: wpId,
+      desks,
+      perks: f === 0 && perks.length ? perks : null,
+      label,
+      zoom,
+      text: { empty: t('ui.emptyDesk'), free: t('ui.freeSlot'), freeTitle: t('ui.freeSlotTitle') },
+      extra: `<span class="floor-label">${label}</span>${
+        zoom
+          ? ''
+          : `<button class="btn btn-small btn-ghost floor-manage" data-action="office-floor:${f}">
+              🔍 ${t('ui.manageFloor')}
+            </button>`
+      }`,
+    });
   }
 
   /**
@@ -1937,7 +1939,7 @@ export class UI {
                 data-action="poke:${w.id}"
                 title="${t('ui.standBackIn', { name: w.name, time: formatDuration(action.remainingSec) })}">
           <span class="state-badge">${isTraining ? `🎓 ${t('ui.badgeTraining')}` : `🎖️ ${t('ui.badgePromotion')}`}</span>
-          ${personaStanding(`w:${w.id}:${w.name}`, w.specialization, w.tierId)}
+          ${employeePortrait(`w:${w.id}:${w.name}`, w.specialization, w.tierId, 64)}
           <span class="desk-name">${w.name.split(' ')[0]}</span>
           <div class="progress mini ${isTraining ? 'training' : 'promo'}">
             <div class="progress-fill" data-live-progress="${action.id}" style="width:${pct}%"></div>
@@ -1952,39 +1954,16 @@ export class UI {
     const c = activeCompany(s);
     // Purchase order: desk index ÷ FLOOR_CAPACITY IS the engine's floor
     // (stationFloor), so what you see on a floor is what works its project.
-    const stations: ({ id: number; defId: string } | null)[] = [...c.workstations];
     const wpId = effectiveWallpaper(s, c);
-    // Bought upgrades show up as real props on the ground floor ("perks floor").
-    const perks = UPGRADES.filter((u) => (c.upgrades[u.id] ?? 0) > 0)
-      .map((u) => upgradeProp(u.id))
-      .join('');
     const floorBlocks: string[] = [];
-    for (let f = c.floors; f >= 1; f--) {
-      const slots = stations.slice((f - 1) * FLOOR_CAPACITY, f * FLOOR_CAPACITY);
-      while (slots.length < FLOOR_CAPACITY) slots.push(null);
-      const tiles = slots.map((st) => this.renderDeskTile(c, st)).join('');
-      const wall = f === 1 && perks ? perks : wallDecor(wpId, f - 1);
-      floorBlocks.push(`
-        <div class="floor-block">
-          <div class="floor-wall">
-            <span class="floor-label">${f === 1 ? t('ui.groundFloor') : t('ui.floorN', { floor: f })}</span>
-            <button class="btn btn-small btn-ghost floor-manage" data-action="office-floor:${f - 1}">
-              🔍 ${t('ui.manageFloor')}
-            </button>
-            ${wall}
-          </div>
-          <div class="office-grid">${tiles}</div>
-        </div>`);
-    }
+    for (let f = c.floors - 1; f >= 0; f--) floorBlocks.push(this.renderFloorScene(c, f, wpId, false));
     // The staff room tops the building — enter it like any floor.
     floorBlocks.unshift(`
-        <div class="floor-block staff-room">
-          <div class="floor-wall">
-            <span class="floor-label">☕ ${t('ui.staffRoom')}</span>
-            <button class="btn btn-small btn-ghost floor-manage" data-action="office-staff">
-              🔍 ${t('ui.manageFloor')}
-            </button>
-          </div>
+        <div class="strip staff-room" style="background-image:url(${staffStrip(wpId)})">
+          <span class="floor-label">☕ ${t('ui.staffRoom')}</span>
+          <button class="btn btn-small btn-ghost floor-manage" data-action="office-staff">
+            🔍 ${t('ui.manageFloor')}
+          </button>
         </div>`);
     const atMax = c.floors >= MAX_FLOORS;
     const nextCost = floorCost(c);
@@ -1992,11 +1971,8 @@ export class UI {
     if (building) {
       // The rising floor tops the building as scaffolding while it builds.
       floorBlocks.unshift(`
-        <div class="floor-block" style="opacity:.65">
-          <div class="floor-wall">
-            <span class="floor-label">🏗️ ${t('ui.floorBuildingShort')}</span>
-            ${constructionDecor()}
-          </div>
+        <div class="strip" style="background-image:url(${worksStrip()})">
+          <span class="floor-label">🏗️ ${t('ui.floorBuildingShort')}</span>
         </div>`);
     }
     const buildPct = building
@@ -2052,7 +2028,7 @@ export class UI {
       .map(
         (w) => `
         <button class="stand-slot" data-action="poke:${w.id}" title="${t('ui.standNeedsDesk', { name: w.name })}">
-          ${personaStanding(`w:${w.id}:${w.name}`, w.specialization, w.tierId)}
+          ${employeePortrait(`w:${w.id}:${w.name}`, w.specialization, w.tierId, 64)}
           <span class="desk-name">${w.name.split(' ')[0]}</span>
         </button>`,
       )
@@ -2089,11 +2065,11 @@ export class UI {
       }
       ${builderBar}
       <div class="floor-actions">${floorBtn}</div>
-      <div class="building card" style="${officeWallVars(wpId)}">
-        <div class="roof-band">${roofDecor(wpId)}</div>
+      <div class="building card">
+        <div class="strip roof-strip" style="background-image:url(${roofStrip(wpId === 'neon' || wpId === 'gold')})"></div>
         ${floorBlocks.join('')}
-        <div class="lobby-band">${lobbyDecor(wpId)}${
-          c.petId ? `<span class="office-pet os-anim-bob" title="${petById(c.petId).name}">${petById(c.petId).emoji}</span>` : ''
+        <div class="strip lobby-strip" style="background-image:url(${lobbyStrip(wpId)})">${
+          c.petId ? `<span class="office-pet" title="${petById(c.petId).name}">${petById(c.petId).emoji}</span>` : ''
         }</div>
       </div>
       ${
@@ -2317,7 +2293,7 @@ export class UI {
       return `
       <div class="card decor-card ${isApplied ? 'applied' : ''}">
         <div class="card-row">
-          <span class="decor-swatch" style="${officeWallVars(def.id)}">${def.emoji}</span>
+          <img class="decor-swatch" src="${roomPicture(def.id)}" alt="" loading="lazy" draggable="false">
           <div class="card-main">
             <h3>${def.name}</h3>
             <span class="muted">${owned ? t('ui.decorOwned') : t('ui.decorUnlocks')}</span>
@@ -2551,7 +2527,7 @@ export class UI {
     const founder = `
       <div class="card founder-card">
         <h2 class="card-title">${icon('star', 18)} ${t('ui.founderOffice')}</h2>
-        <div class="founder-scene">${founderOffice(s.player.look, officeStage(s))}</div>
+        <div class="founder-scene">${founderView(s.player.look, officeStage(s), t('ui.founderOffice'))}</div>
         <div class="founder-bar">
           <strong class="founder-name">${s.player.name}</strong>
           <div class="founder-actions">
@@ -2935,6 +2911,7 @@ export class UI {
         bubble.className = 'speech-bubble';
         bubble.textContent = SPEECH_LINES[Math.floor(Math.random() * SPEECH_LINES.length)];
         target.appendChild(bubble);
+        greet(arg);
         setTimeout(() => bubble.remove(), 2200);
         this.fx.click();
         structural = false;

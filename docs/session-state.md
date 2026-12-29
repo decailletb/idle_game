@@ -1,64 +1,27 @@
-# Session state — 2026-08-05 (survey-backlog run, WRAPPED)
+# Session state — 2026-12-29 (3D graphics rework)
 
 Contract: `.claude/skills/session-handoff/SKILL.md`.
 
-## Phase list — all done
+## Phase list
 
-On branch `claude/improvements-pr-verification-tho7xa` (PR to open/
-merge on master), 13 commits:
-
-1. done — merge verification: PRs #36/#38 collided (ui.ts duplicate
-   declarations + unclosed CSS blocks) and master did not build; fixed
-   (decisions.md #38).
-2. done — offline-cap note in welcome-back + app badge (#27/#36).
-3. done — floating-number coalescing, big VsCoin pops, Animations/
-   Floating-numbers toggles, prefers-reduced-motion, hidden-tab pause
-   (#33/#34).
-4. done — bespoke city scenes wave 2: all 8 countries (#19 complete).
-5. done — engine batch (balance.md A/M/K/R/X): ownership milestones
-   8/16/32, market seasons, earned automation, recruiters, scouting
-   expeditions gating country unlocks.
-6. done — viral-moment clickables (#31, balance.md B).
-7. done — deep prestige: Acquisition/IPO/Spin-off exits + Founder-Point
-   perk board (#30, balance.md F) — pulled forward from post-1.0 by
-   explicit user request.
-8. done — pet wave 2 (4 more zero-power pets).
-9. done — colorblind audit (#35): Okabe-Ito spec accents, debt icon,
-   active-company tag.
-10. done — scene instancing + phase-stable loop animations (#32).
-11. done — tests: +141 new (milestones-seasons 36, automation 36,
-    founder 69); suite at 875 tests / 40 files.
-12. done — docs: improvements.md re-baselined, decisions.md #38–#47,
-    plan.md roadmap entry, balance.md Phases A/M/K/R/X/B/F.
-
-## In-progress unit
-
-None. Everything committed and pushed.
+1. done — Blender pipeline for cities, offices, characters, icons (`art/`).
+2. done — runtime: plates + depth relief, character kit, traffic
+   (`src/ui/three/`, `scene3d.ts`, `views3d.ts`).
+3. done — pictogram font, UI skin, app icon, portraits.
+4. done — old SVG scenes removed (`cityMap.ts`, `officeScene.ts`,
+   `itemArt.ts`, `gabriel.ts`); docs and skills updated.
 
 ## Decisions & assumptions
 
-- All GameState additions this run are ADDITIVE on save v10 with
-  migrate() hygiene — no SAVE_VERSION bump (decisions.md #46).
-- Milestones use 8/16/32 (32-slot building), not the survey's
-  25/50/100 (decisions.md #39).
-- prestigeReset now delegates to executeExit('ipo'); classic semantics
-  preserved, plus FP banking (decisions.md #45).
-- Viral cash and event cash stay out of totalEarned (missions can't be
-  fed by presence bonuses).
-- Colorblind #35 was ranked least important by the user and done last.
-- The beta exit checklist (improvements #22) remains deliberately
-  untouched: `BETA_FORCE_REFRESH`/`BETA_FREE_IAP` NOT flipped.
+- decisions.md #49. No GameState change, SAVE_VERSION stays 10.
+- Camera lean is capped at ~3.5°: plates have no pixels beyond that.
+- Plates are not precached (size): each is cached on first view. A
+  country never opened online shows an empty scene offline.
 
 ## Next action
 
-Open/merge the PR for `claude/improvements-pr-verification-tho7xa`.
-After merge: remaining backlog is external-infra only (push/ads/IAP/
-analytics — monetization.md Phase 0) plus the beta exit checklist.
-A future balance session could re-anchor the Phase H pacing guards now
-that milestones/seasons/automation shift the measured curve (guards
-currently green within their ~2× slack).
+`npm test` 875/875, build and smoke test green on 2026-12-29.
 
-## Build health
-
-`npm test`: 875/875 green (40 files). `npm run build`: green
-(tsc + vite + PWA precache). Last verified at the wrap commit.
+Collect the user's feedback on the new look and iterate.
+Backlog otherwise unchanged: external infra (push/ads/IAP/analytics) and
+the beta exit checklist.
