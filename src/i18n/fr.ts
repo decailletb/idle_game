@@ -340,7 +340,7 @@ export const fr: Record<keyof typeof en, string> = {
   'look.outfit': 'Tenue',
   'look.accessory': 'Accessoire',
   'look.portrait': 'Portrait',
-  'look.portraitClassic': 'Look dessiné',
+  'look.portraitClassic': 'Look personnalisé',
 
   // --- Tutoriel (Gabriel parle) -------------------------------------------
   'tutorial.welcome.text':

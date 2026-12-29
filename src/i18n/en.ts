@@ -340,7 +340,7 @@ export const en = {
   'look.outfit': 'Outfit',
   'look.accessory': 'Accessory',
   'look.portrait': 'Portrait',
-  'look.portraitClassic': 'Drawn look',
+  'look.portraitClassic': 'Custom look',
 
   // --- Tutorial (Gabriel speaking) ----------------------------------------
   'tutorial.welcome.text':

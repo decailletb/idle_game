@@ -2119,3 +2119,14 @@ body:is([data-view='map'], [data-view^='office-']) .hero-reward .muted {
 [data-theme='dark'] .card :is(strong, td) {
   text-shadow: 0 0 2px rgba(233, 238, 247, 0.35);
 }
+
+/* The option in use is disabled because it is already chosen, not unavailable. */
+.btn-primary[disabled]:is([data-action^='set-language:'], [data-action^='set-theme:']) {
+  color: #fff;
+  opacity: 1;
+  filter: none;
+}
+
+[data-theme='dark'] [data-action='toggle-music'] {
+  text-shadow: 0 0 3px rgba(233, 238, 247, 0.7);
+}
